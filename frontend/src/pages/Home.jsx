@@ -8,7 +8,7 @@ import { ProductCard } from "../components/shared/ProductCard";
 import { FabricCard } from "../components/shared/FabricCard";
 import { CategoryCard } from "../components/shared/CategoryCard";
 import { categories } from "../components/clothing/categories";
-import { heroSlides, valueProps } from "../components/home/homeData";
+import { heroSlides, valueProps, workshopStrip } from "../components/home/homeData";
 
 export default function Home() {
   const [index, setIndex] = useState(0);
@@ -219,6 +219,52 @@ export default function Home() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             {fabrics.map((fabric) => (
               <FabricCard key={fabric.id} fabric={fabric} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-24 bg-brand-ivory border-t border-brand-sand/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
+            <div>
+              <div className="flex items-center gap-3 mb-2">
+                <span className="w-8 h-[1px] bg-brand-gold" />
+                <p className="text-xs tracking-[0.25em] uppercase font-semibold text-brand-gold-dark">
+                  INSIDE THE WORKSHOP</p>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-serif text-brand-charcoal font-normal">
+                Crafted by hand, finished with precision.
+              </h2>
+            </div>
+            <Link
+              to="/about-us"
+              className="mt-4 md:mt-0 text-xs uppercase tracking-[0.2em] font-medium text-brand-charcoal hover:text-brand-gold-dark transition-colors inline-flex items-center gap-1.5"
+            >
+              <span>Meet Our Story</span>
+              <ArrowRight className="w-3.5 h-3.5 text-brand-gold-dark" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            {workshopStrip.map((photo) => (
+              <figure
+                key={photo.src}
+                className="relative m-0 aspect-[4/3] md:aspect-[3/4] overflow-hidden rounded-sm bg-brand-charcoal group shadow-lg border border-brand-sand/70"
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  className="w-full h-full object-cover object-center transform group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                <figcaption className="absolute bottom-4 sm:bottom-5 inset-x-4 sm:inset-x-5 text-brand-ivory">
+                  <span className="block text-[10px] uppercase tracking-[0.25em] font-medium text-brand-gold-light">
+                    {photo.label}
+                  </span>
+                  <p className="font-serif text-sm sm:text-base font-light mt-1">{photo.caption}</p>
+                </figcaption>
+              </figure>
             ))}
           </div>
         </div>

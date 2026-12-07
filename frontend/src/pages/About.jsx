@@ -7,6 +7,39 @@ import { useEnquiry } from "../context/EnquiryContext";
 const silkImage = "/fabric_silk.jpg";
 const salwarImage = "/yellow_salwar_suit.jpg";
 
+const workshopPhotos = [
+  {
+    src: "/workshop/team-at-work-tables.jpg",
+    alt: "Artisans working at long tables on embroidered fabric",
+    caption: "Team at the Work Tables",
+  },
+  {
+    src: "/workshop/hand-embroidery-finishing.jpg",
+    alt: "Artisan hand-finishing embroidery with fine scissors",
+    caption: "Hand-Finished Embroidery",
+  },
+  {
+    src: "/workshop/sequin-placement-detail.jpg",
+    alt: "Close-up of hands placing sequins on a white fabric",
+    caption: "Sequin Placement",
+  },
+  {
+    src: "/workshop/precision-hand-work.jpg",
+    alt: "Hands trimming sequin work on a white fabric",
+    caption: "Precision Hand Work",
+  },
+  {
+    src: "/workshop/embroidery-machine-heads.jpg",
+    alt: "Multi-head embroidery machines stitching across a frame",
+    caption: "Multi-Head Embroidery Machines",
+  },
+  {
+    src: "/workshop/embroidery-machine-line.jpg",
+    alt: "A long line of embroidery machines in operation",
+    caption: "Machine Embroidery Line",
+  },
+];
+
 const pillars = [
   {
     icon: Sparkles,
@@ -125,6 +158,40 @@ export default function About() {
             </div>
           </div>
         </div>
+
+        <section className="mb-28">
+          <SectionHeader
+            subtitle="INSIDE THE WORKSHOP"
+            title="Crafted by Hand, Finished with Precision"
+            description="Every piece passes through the hands of our artisans and the precision of our embroidery machines before it reaches you."
+            alignment="center"
+          />
+
+          <div className="grid grid-cols-2 md:grid-cols-3 auto-rows-[200px] sm:auto-rows-[260px] gap-3 sm:gap-6">
+            {workshopPhotos.map((photo, i) => (
+              <figure
+                key={photo.src}
+                className={`relative m-0 overflow-hidden rounded-sm bg-brand-charcoal group shadow-lg border border-brand-sand/70 ${i === 0 ? "col-span-2 md:col-span-2 md:row-span-2" : ""}`}
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  className="w-full h-full object-cover object-center transform group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                <figcaption className="absolute bottom-3 sm:bottom-4 inset-x-3 sm:inset-x-4 text-brand-ivory">
+                  <span className="block text-[9px] sm:text-[10px] uppercase tracking-[0.25em] font-medium text-brand-gold-light">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <p className="font-serif text-xs sm:text-base font-light mt-0.5">
+                    {photo.caption}
+                  </p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
 
         <div className="my-24 py-16 px-8 sm:px-12 bg-brand-cream/80 border border-brand-sand rounded-sm">
           <div className="max-w-3xl mx-auto text-center mb-12">
