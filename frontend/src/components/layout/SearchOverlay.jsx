@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Search, Sparkles, Tag, X } from "lucide-react";
+import { ArrowRight, Search, Sparkles, X } from "lucide-react";
 import { useEnquiry } from "../../context/EnquiryContext";
-import { fabrics, products } from "../../data/products";
+import { products } from "../../data/products";
 import { categories } from "../clothing/categories";
 
 export default function SearchOverlay() {
@@ -42,15 +42,6 @@ export default function SearchOverlay() {
       )
     : [];
 
-  const fabricResults = normalized
-    ? fabrics.filter(
-        (fabric) =>
-          fabric.name.toLowerCase().includes(normalized) ||
-          fabric.tagline.toLowerCase().includes(normalized) ||
-          fabric.description.toLowerCase().includes(normalized),
-      )
-    : [];
-
   const categoryResults = normalized
     ? categories.filter(
         (category) =>
@@ -59,8 +50,7 @@ export default function SearchOverlay() {
       )
     : [];
 
-  const totalResults =
-    productResults.length + fabricResults.length + categoryResults.length;
+  const totalResults = productResults.length + categoryResults.length;
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 bg-brand-dark/80 backdrop-blur-sm animate-fade-in">
@@ -136,42 +126,6 @@ export default function SearchOverlay() {
                         </h4>
                         <p className="text-[11px] text-brand-muted tracking-wide">
                           {product.fabric} • {product.collection}
-                        </p>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-brand-gold shrink-0 opacity-0 group-hover:opacity-100 transform group-hover:translate-x-1 transition-all" />
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {fabricResults.length > 0 && (
-              <div>
-                <p className="text-xs uppercase tracking-[0.2em] font-semibold text-brand-gold-dark mb-3 flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5" />
-                  <span>Fabrics & Textiles ({fabricResults.length})</span>
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {fabricResults.map((fabric) => (
-                    <Link
-                      key={fabric.id}
-                      to={`/fabrics/${fabric.slug}`}
-                      onClick={closeSearch}
-                      className="flex items-center gap-3 p-2.5 bg-brand-cream/50 hover:bg-brand-cream rounded-sm border border-brand-sand/60 transition-colors group"
-                    >
-                      {fabric.textureImage && (
-                        <img
-                          src={fabric.textureImage}
-                          alt={fabric.name}
-                          className="w-12 h-12 object-cover rounded-sm shrink-0"
-                        />
-                      )}
-                      <div className="min-w-0 flex-grow">
-                        <h4 className="font-serif text-sm font-medium text-brand-charcoal group-hover:text-brand-gold-dark">
-                          {fabric.name}
-                        </h4>
-                        <p className="text-[11px] text-brand-muted italic truncate">
-                          {fabric.tagline}
                         </p>
                       </div>
                       <ArrowRight className="w-4 h-4 text-brand-gold shrink-0 opacity-0 group-hover:opacity-100 transform group-hover:translate-x-1 transition-all" />

@@ -91,7 +91,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={openSearch}
-                aria-label="Search collections & fabrics"
+                aria-label="Search collections"
                 className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 rounded-full whitespace-nowrap transition-all ${isScrolled ? "text-brand-charcoal/80 hover:text-brand-charcoal hover:bg-brand-sand/50" : "text-brand-ivory hover:text-brand-gold-light hover:bg-white/10"}`}
               >
                 <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[1.5]" />

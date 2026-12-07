@@ -80,14 +80,6 @@ export default function Footer() {
             <ul className="space-y-2.5 text-sm text-brand-ivory/75">
               <li>
                 <Link
-                  to="/fabrics"
-                  className="hover:text-brand-gold-light transition-colors"
-                >
-                  Pure Textiles
-                </Link>
-              </li>
-              <li>
-                <Link
                   to="/about-us"
                   className="hover:text-brand-gold-light transition-colors"
                 >

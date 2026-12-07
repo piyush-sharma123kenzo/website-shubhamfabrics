@@ -21,8 +21,6 @@ import AccessEntry from "./pages/AccessEntry";
 import Home from "./pages/Home";
 import CategoryPage from "./pages/CategoryPage";
 import ProductDetail from "./pages/ProductDetail";
-import Fabrics from "./pages/Fabrics";
-import FabricDetail from "./pages/FabricDetail";
 import About from "./pages/About";
 import Looks from "./pages/Looks";
 import LookDetail from "./pages/LookDetail";
@@ -42,8 +40,6 @@ function PublicSite() {
           <Route path="/clothing" element={<Navigate to="/" replace />} />
           <Route path="/clothing/:category" element={<CategoryPage />} />
           <Route path="/clothing/:category/:slug" element={<ProductDetail />} />
-          <Route path="/fabrics" element={<Fabrics />} />
-          <Route path="/fabrics/:slug" element={<FabricDetail />} />
           <Route path="/looks" element={<Looks />} />
           <Route path="/looks/:slug" element={<LookDetail />} />
           <Route path="/best-sellers" element={<Navigate to="/" replace />} />
