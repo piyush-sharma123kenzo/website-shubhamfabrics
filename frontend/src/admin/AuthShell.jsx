@@ -6,7 +6,7 @@ export default function AuthShell({ title, subtitle, children }) {
     <div className="min-h-screen bg-brand-ivory flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <Link to="/access" className="block text-center mb-8">
-          <span className="font-serif text-lg tracking-[0.18em] uppercase text-brand-charcoal">Shubham Fabrics</span>
+          <img src="/logo_icon.png" alt="Shubham Fabrics India Pvt Ltd Logo" className="mx-auto h-14 w-auto object-contain" />
           <span className="block text-[10px] tracking-[0.3em] uppercase text-brand-gold-dark mt-1">Administration</span>
         </Link>
         <div className="bg-brand-cream/80 border border-brand-sand rounded-sm shadow-md p-8 sm:p-10">

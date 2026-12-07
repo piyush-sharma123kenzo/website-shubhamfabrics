@@ -24,7 +24,7 @@ export default function AdminLayout() {
         }`}
       >
         <div className="px-6 py-6 border-b border-brand-gold/20">
-          <span className="font-serif text-base tracking-[0.18em] uppercase block">Shubham Fabrics</span>
+          <img src="/logo_icon_light.png" alt="Shubham Fabrics India Pvt Ltd Logo" className="h-10 w-auto object-contain mb-2" />
           <span className="text-[10px] tracking-[0.3em] uppercase text-brand-gold-light">Admin Console</span>
         </div>
         <nav className="flex-1 overflow-y-auto py-4" aria-label="Admin modules">
