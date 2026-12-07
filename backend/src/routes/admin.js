@@ -110,6 +110,24 @@ router.post("/forgot-password", passwordResetLimiter, async (req, res, next) => 
   }
 });
 
+router.post("/change-password", requireAuth, async (req, res, next) => {
+  try {
+    const newPassword = req.body?.newPassword;
+    const policyError = passwordPolicyError(newPassword);
+    if (policyError) throw new AppError(400, policyError);
+    await auth.changePassword({
+      adminId: req.admin.id,
+      sessionId: req.session.id,
+      currentPassword: typeof req.body?.currentPassword === "string" ? req.body.currentPassword : "",
+      newPassword,
+      ipAddress: requestIp(req),
+    });
+    res.json({ success: true, message: "Your password has been changed. Other devices have been signed out." });
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.post("/reset-password", passwordResetLimiter, async (req, res, next) => {
   try {
     const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";

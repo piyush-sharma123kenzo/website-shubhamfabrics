@@ -76,7 +76,12 @@ export default function AdminLayout() {
             {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
           <span className="text-[10px] uppercase tracking-[0.25em] text-brand-gold-dark font-semibold">Administration</span>
-          <span className="text-xs text-brand-muted hidden sm:block">{admin?.email}</span>
+          <div className="flex items-center gap-5">
+            <span className="text-xs text-brand-muted hidden sm:block">{admin?.email}</span>
+            <NavLink to="/admin/account/password" className="text-xs uppercase tracking-[0.15em] font-medium text-brand-charcoal hover:text-brand-gold-dark">
+              Change password
+            </NavLink>
+          </div>
         </header>
         <main className="px-4 sm:px-8 py-8">
           <Outlet />

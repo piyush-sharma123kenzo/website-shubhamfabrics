@@ -8,6 +8,7 @@ import ForgotPassword from "./admin/pages/ForgotPassword";
 import ResetPassword from "./admin/pages/ResetPassword";
 import Dashboard from "./admin/pages/Dashboard";
 import ActivityLogs from "./admin/pages/ActivityLogs";
+import ChangePassword from "./admin/pages/ChangePassword";
 import ModulePlaceholder from "./admin/pages/ModulePlaceholder";
 import { ADMIN_NAV } from "./admin/adminNav";
 import Header from "./components/layout/Header";
@@ -69,6 +70,7 @@ function AdminSite() {
       >
         <Route index element={<Dashboard />} />
         <Route path="activity" element={<ActivityLogs />} />
+        <Route path="account/password" element={<ChangePassword />} />
         {ADMIN_NAV.filter((item) => item.stage).map((item) => (
           <Route
             key={item.path}

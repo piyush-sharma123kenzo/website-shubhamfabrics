@@ -188,6 +188,33 @@ export async function resetPassword({ token, password, ipAddress }) {
   await logActivity({ adminId: record.adminId, action: "admin.password_reset", module: "auth", ipAddress });
 }
 
+// An admin changes their own password. Requires the current password and keeps only the current session signed in.
+export async function changePassword({ adminId, sessionId, currentPassword, newPassword, ipAddress }) {
+  const policyError = passwordPolicyError(newPassword);
+  if (policyError) throw new AppError(400, policyError);
+
+  const admin = await prisma.adminUser.findUnique({ where: { id: adminId } });
+  if (!admin || !(await verifyPassword(currentPassword || "", admin.passwordHash))) {
+    throw new AppError(400, "Your current password is incorrect.");
+  }
+  if (currentPassword === newPassword) {
+    throw new AppError(400, "Your new password must be different from your current password.");
+  }
+
+  const passwordHash = await hashPassword(newPassword);
+  await prisma.$transaction([
+    prisma.adminUser.update({
+      where: { id: adminId },
+      data: { passwordHash, passwordChangedAt: new Date() },
+    }),
+    prisma.adminSession.updateMany({
+      where: { adminId, revokedAt: null, NOT: { id: sessionId } },
+      data: { revokedAt: new Date() },
+    }),
+  ]);
+  await logActivity({ adminId, action: "admin.password_changed", module: "auth", ipAddress });
+}
+
 export async function dashboardSummary() {
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   const [adminCount, activeSessions, recentActivity, logsLastWeek] = await Promise.all([
