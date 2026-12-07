@@ -153,7 +153,7 @@ export default function LooksManagement() {
       <form onSubmit={createLook} className="mt-10 bg-white border border-brand-sand rounded-sm p-6 grid grid-cols-1 md:grid-cols-[140px_1fr_auto] gap-4 items-end">
         <div>
           <label htmlFor="new-look-number" className={authLabelClass}>Look number (1–20)</label>
-          <input id="new-look-number" type="number" min="1" max="20" value={newNumber} onChange={(e) => setNewNumber(e.target.value)} className={authInputClass} required />
+          <input id="new-look-number" type="number" min="1" value={newNumber} onChange={(e) => setNewNumber(e.target.value)} className={authInputClass} required />
         </div>
         <div>
           <label htmlFor="new-look-title" className={authLabelClass}>Title</label>

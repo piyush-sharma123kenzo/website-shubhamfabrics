@@ -5,7 +5,8 @@ import { logActivity } from "../lib/activity.js";
 
 // Looks are curated photo collections. Image bytes live in PostgreSQL. Every image row belongs to one Look.
 
-export const LOOK_COUNT = 21;
+export const LOOK_COUNT = 21; // number of Look slots created by the seed script
+const MAX_LOOK_NUMBER = 9999; // admins can add Looks beyond the seeded slots
 export const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"];
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // original camera files can be ~20 MB
 export const MAX_FILES_PER_UPLOAD = 30;
@@ -27,8 +28,8 @@ export function slugForLook(lookNumber) {
 }
 
 function assertLookNumber(lookNumber) {
-  if (!Number.isInteger(lookNumber) || lookNumber < 1 || lookNumber > LOOK_COUNT) {
-    throw new AppError(400, `Look number must be a whole number from 1 to ${LOOK_COUNT}.`);
+  if (!Number.isInteger(lookNumber) || lookNumber < 1 || lookNumber > MAX_LOOK_NUMBER) {
+    throw new AppError(400, `Look number must be a whole number from 1 to ${MAX_LOOK_NUMBER}.`);
   }
 }
 
@@ -243,7 +244,7 @@ export async function deleteLook(id, admin, ipAddress) {
 }
 
 export async function reorderLooks(lookIds, admin, ipAddress) {
-  const ids = assertIdList(lookIds, LOOK_COUNT);
+  const ids = assertIdList(lookIds, MAX_LOOK_NUMBER);
   const found = await prisma.look.findMany({ where: { id: { in: ids } }, select: { id: true } });
   if (found.length !== ids.length) throw new AppError(400, "One or more Looks could not be found.");
   await prisma.$transaction(ids.map((id, index) => prisma.look.update({ where: { id }, data: { displayOrder: index + 1 } })));
