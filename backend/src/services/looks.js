@@ -5,7 +5,7 @@ import { logActivity } from "../lib/activity.js";
 
 // Looks are curated photo collections. Image bytes live in PostgreSQL. Every image row belongs to one Look.
 
-export const LOOK_COUNT = 20;
+export const LOOK_COUNT = 21;
 export const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"];
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // original camera files can be ~20 MB
 export const MAX_FILES_PER_UPLOAD = 30;
