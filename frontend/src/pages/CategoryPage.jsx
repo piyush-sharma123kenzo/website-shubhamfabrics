@@ -18,6 +18,10 @@ export default function CategoryPage() {
   };
 
   const categoryProducts = products.filter((product) => product.category === slug);
+  // Only offer subcategories that have pieces, so every filter button shows products.
+  const subcategories = (category.subcategories || []).filter((sub) =>
+    categoryProducts.some((product) => product.subcategory === sub),
+  );
   const visible =
     activeSub === "all"
       ? categoryProducts
@@ -63,7 +67,7 @@ export default function CategoryPage() {
           )}
         </div>
 
-        {category.subcategories && category.subcategories.length > 0 && (
+        {subcategories.length > 0 && (
           <div className="flex items-center gap-3 mb-10 pb-4 border-b border-brand-sand overflow-x-auto">
             <span className="text-xs uppercase tracking-wider text-brand-muted shrink-0 flex items-center gap-1.5">
               <Funnel className="w-3.5 h-3.5" />
@@ -75,7 +79,7 @@ export default function CategoryPage() {
             >
               {`All ${category.name}`}
             </button>
-            {category.subcategories.map((sub) => (
+            {subcategories.map((sub) => (
               <button
                 key={sub}
                 onClick={() => setActiveSub(sub)}
