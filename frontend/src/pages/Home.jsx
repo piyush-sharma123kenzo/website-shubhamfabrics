@@ -21,7 +21,6 @@ export default function Home() {
     return () => clearInterval(timer);
   }, []);
 
-  const newArrivals = products.filter((product) => product.newArrival).slice(0, 4);
   const bestSellers = products.filter((product) => product.bestSeller).slice(0, 4);
   const slide = heroSlides[index];
 
@@ -161,36 +160,6 @@ export default function Home() {
                 </Link>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-20 bg-brand-cream/50 border-t border-b border-brand-sand/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <span className="w-8 h-[1px] bg-brand-gold" />
-                <p className="text-xs tracking-[0.25em] uppercase font-semibold text-brand-gold-dark">
-                  NEW ARRIVALS
-                </p>
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-serif text-brand-charcoal font-normal">
-                Discover What's New
-              </h2>
-            </div>
-            <Link
-              to="/new-arrivals"
-              className="mt-4 md:mt-0 text-xs uppercase tracking-[0.2em] font-medium text-brand-charcoal hover:text-brand-gold-dark transition-colors inline-flex items-center gap-1.5"
-            >
-              <span>View All</span>
-              <ArrowRight className="w-3.5 h-3.5 text-brand-gold-dark" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-            {newArrivals.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
           </div>
         </div>
       </section>

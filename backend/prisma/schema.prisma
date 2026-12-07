@@ -40,6 +40,7 @@ model AdminUser {
   updatedAt        DateTime              @updatedAt
   sessions         AdminSession[]
   resetTokens      PasswordResetToken[]
+  enquiryNotes     EnquiryNote[]
   activityLogs     ActivityLog[]
 
   @@index([status])
@@ -86,4 +87,79 @@ model ActivityLog {
 
   @@index([createdAt])
   @@index([adminId])
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  CONTACTED
+  RESOLVED
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  NOT_CONFIGURED
+}
+
+model CustomerEnquiry {
+  id           String        @id @default(cuid())
+  name         String
+  email        String
+  phone        String
+  company      String?
+  interestItem String
+  interestType String
+  message      String
+  sourceUrl    String?
+  status       EnquiryStatus @default(NEW)
+  emailStatus  EmailStatus   @default(PENDING)
+  emailError   String?
+  ipAddress    String?
+  submittedAt  DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  notes        EnquiryNote[]
+
+  @@index([status])
+  @@index([submittedAt])
+  @@index([email])
+}
+
+model EnquiryNote {
+  id           String          @id @default(cuid())
+  enquiryId    String
+  enquiry      CustomerEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  adminId      String?
+  admin        AdminUser?      @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  body         String
+  createdAt    DateTime        @default(now())
+
+  @@index([enquiryId])
+}
+
+enum MediaFolder {
+  HOMEPAGE
+  ABOUT
+  PRODUCTS
+  GALLERY
+  MANUFACTURING
+  OTHER
+}
+
+model MediaAsset {
+  id          String      @id @default(cuid())
+  publicId    String      @unique
+  secureUrl   String
+  folder      MediaFolder
+  format      String
+  bytes       Int
+  width       Int?
+  height      Int?
+  altText     String?
+  uploadedById String?
+  createdAt   DateTime    @default(now())
+  deletedAt   DateTime?
+
+  @@index([folder])
 }

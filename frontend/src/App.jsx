@@ -16,7 +16,6 @@ import EnquiryModal from "./components/layout/EnquiryModal";
 import SearchOverlay from "./components/layout/SearchOverlay";
 import AccessEntry from "./pages/AccessEntry";
 import Home from "./pages/Home";
-import NewArrivals from "./pages/NewArrivals";
 import CategoryPage from "./pages/CategoryPage";
 import ProductDetail from "./pages/ProductDetail";
 import Fabrics from "./pages/Fabrics";
@@ -33,7 +32,7 @@ function PublicSite() {
       <main className="flex-grow">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/new-arrivals" element={<NewArrivals />} />
+          <Route path="/new-arrivals" element={<Navigate to="/" replace />} />
           {/* Removed sections redirect to the homepage so existing links do not break. */}
           <Route path="/clothing" element={<Navigate to="/" replace />} />
           <Route path="/clothing/:category" element={<CategoryPage />} />
