@@ -1,6 +1,10 @@
 # Shubham Fabrics
 
-Website for Shubham Fabrics India Private Limited, split into two apps:
+Website for Shubham Fabrics India Private Limited.
+
+**Live site:** https://website-shubhamfabrics.vercel.app
+
+Split into two apps:
 
 - `frontend/`: React + Vite + Tailwind single-page site (runs on http://localhost:5173)
 - `backend/`: Express API for showroom enquiries (runs on http://localhost:5000)
