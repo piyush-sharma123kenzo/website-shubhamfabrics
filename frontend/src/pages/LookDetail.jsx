@@ -5,12 +5,14 @@ import { PageMeta } from "../components/shared/PageMeta";
 import { Seo } from "../components/shared/Seo";
 import { LookLightbox } from "../components/looks/LookLightbox";
 import { absoluteImageUrl, fetchLookBySlug } from "../lib/looksApi";
+import { useEnquiry } from "../context/EnquiryContext";
 
 export default function LookDetail() {
   const { slug } = useParams();
   const [look, setLook] = useState(null);
   const [state, setState] = useState("loading"); // loading | ready | notfound | error
   const [viewerIndex, setViewerIndex] = useState(null);
+  const { openEnquiry } = useEnquiry();
 
   useEffect(() => {
     let cancelled = false;
@@ -88,6 +90,13 @@ export default function LookDetail() {
           <p className="text-xs uppercase tracking-[0.25em] font-semibold text-brand-gold-dark">LOOK {look.lookNumber}</p>
           <h1 className="mt-3 text-4xl sm:text-5xl lg:text-6xl font-serif text-brand-charcoal font-normal leading-tight">{look.title}</h1>
           {look.description && <p className="mt-5 text-sm sm:text-base text-brand-charcoal/75 leading-relaxed font-light whitespace-pre-line">{look.description}</p>}
+          <button
+            type="button"
+            onClick={() => openEnquiry({ item: `Look ${look.lookNumber}: ${look.title}`, type: "General" })}
+            className="mt-8 px-8 py-3.5 bg-brand-charcoal text-brand-ivory text-xs uppercase tracking-[0.2em] font-semibold rounded-sm hover:bg-brand-gold-dark transition-colors shadow-sm"
+          >
+            Enquire About This Look
+          </button>
         </header>
 
         {cover && (
