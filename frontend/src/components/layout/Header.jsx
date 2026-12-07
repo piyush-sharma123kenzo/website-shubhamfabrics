@@ -102,14 +102,6 @@ export default function Header() {
 
               <button
                 type="button"
-                onClick={() => openEnquiry({ item: "General Enquiry" })}
-                className={`hidden sm:inline-flex items-center text-[10px] sm:text-[11px] uppercase tracking-[0.16em] font-medium px-3.5 py-1.5 rounded-full border whitespace-nowrap transition-all ${isScrolled ? "border-brand-charcoal/20 text-brand-charcoal hover:bg-brand-charcoal hover:text-brand-ivory" : "border-white/40 text-brand-ivory hover:bg-white hover:text-brand-charcoal"}`}
-              >
-                <span>Enquiry</span>
-              </button>
-
-              <button
-                type="button"
                 onClick={() => setIsMobileMenuOpen(true)}
                 aria-label="Open navigation menu"
                 className={`lg:hidden p-2 rounded-full transition-colors ${isScrolled ? "text-brand-charcoal" : "text-brand-ivory"}`}
