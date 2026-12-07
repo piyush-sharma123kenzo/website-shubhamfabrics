@@ -188,6 +188,10 @@ export default function Footer() {
             </span>
             <span>•</span>
             <span className="text-brand-gold-light/80">Digital Showroom</span>
+            <span>•</span>
+            <Link to="/admin" className="hover:text-brand-ivory transition-colors">
+              Admin
+            </Link>
           </div>
         </div>
       </div>
