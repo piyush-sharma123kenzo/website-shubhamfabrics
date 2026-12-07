@@ -1,0 +1,49 @@
+import { API_BASE } from "../../lib/api";
+import { ApiError, getStoredToken, clearToken } from "../api";
+
+const SERVER_ORIGIN = API_BASE.replace(/\/api\/?$/, "");
+
+// Uploads to the Looks endpoints with progress reporting. Resolves only after the server confirms the save.
+export function uploadWithProgress(path, formData, { method = "POST", onProgress } = {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, `${SERVER_ORIGIN}${path}`);
+    const token = getStoredToken();
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) onProgress(Math.round((event.loaded / event.total) * 100));
+    };
+    xhr.onerror = () => reject(new ApiError("Could not reach the server. Please check your connection and try again.", 0));
+    xhr.onload = () => {
+      let data = {};
+      try {
+        data = JSON.parse(xhr.responseText || "{}");
+      } catch {
+        data = {};
+      }
+      if (xhr.status >= 200 && xhr.status < 300 && data.success) return resolve(data);
+      if (xhr.status === 401 && token) {
+        clearToken();
+        window.dispatchEvent(new Event("sf-admin-session-ended"));
+      }
+      reject(new ApiError(data.message || "The upload did not finish. Please try again.", xhr.status));
+    };
+    xhr.send(formData);
+  });
+}
+
+// Admin-only image bytes (drafts are not public). Fetched with the session token and shown through a blob URL.
+export async function fetchAdminImageBlob(imageId, variant) {
+  const token = getStoredToken();
+  const response = await fetch(`${SERVER_ORIGIN}/api/admin/looks/images/${imageId}/${variant}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!response.ok) throw new ApiError("Image unavailable", response.status);
+  return response.blob();
+}
+
+export function formatBytes(bytes) {
+  if (!bytes) return "";
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}

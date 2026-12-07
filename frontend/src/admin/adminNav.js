@@ -1,6 +1,7 @@
 // Sidebar modules. `stage` marks when each module is built; until then it shows a placeholder.
 export const ADMIN_NAV = [
   { label: "Dashboard", path: "/admin", stage: null },
+  { label: "Looks Management", path: "/admin/looks", stage: null },
   { label: "Product Management", path: "/admin/products", stage: 3 },
   { label: "Fabric Management", path: "/admin/fabrics", stage: 3 },
   { label: "Categories", path: "/admin/categories", stage: 3 },

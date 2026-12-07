@@ -9,6 +9,8 @@ import ResetPassword from "./admin/pages/ResetPassword";
 import Dashboard from "./admin/pages/Dashboard";
 import ActivityLogs from "./admin/pages/ActivityLogs";
 import ChangePassword from "./admin/pages/ChangePassword";
+import LooksManagement from "./admin/looks/LooksManagement";
+import LookEditor from "./admin/looks/LookEditor";
 import ModulePlaceholder from "./admin/pages/ModulePlaceholder";
 import { ADMIN_NAV } from "./admin/adminNav";
 import Header from "./components/layout/Header";
@@ -22,6 +24,8 @@ import ProductDetail from "./pages/ProductDetail";
 import Fabrics from "./pages/Fabrics";
 import FabricDetail from "./pages/FabricDetail";
 import About from "./pages/About";
+import Looks from "./pages/Looks";
+import LookDetail from "./pages/LookDetail";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 
@@ -40,6 +44,8 @@ function PublicSite() {
           <Route path="/clothing/:category/:slug" element={<ProductDetail />} />
           <Route path="/fabrics" element={<Fabrics />} />
           <Route path="/fabrics/:slug" element={<FabricDetail />} />
+          <Route path="/looks" element={<Looks />} />
+          <Route path="/looks/:slug" element={<LookDetail />} />
           <Route path="/best-sellers" element={<Navigate to="/" replace />} />
           <Route path="/fall-in-love" element={<Navigate to="/" replace />} />
           <Route path="/about-us" element={<About />} />
@@ -71,6 +77,8 @@ function AdminSite() {
         <Route index element={<Dashboard />} />
         <Route path="activity" element={<ActivityLogs />} />
         <Route path="account/password" element={<ChangePassword />} />
+        <Route path="looks" element={<LooksManagement />} />
+        <Route path="looks/:id" element={<LookEditor />} />
         {ADMIN_NAV.filter((item) => item.stage).map((item) => (
           <Route
             key={item.path}

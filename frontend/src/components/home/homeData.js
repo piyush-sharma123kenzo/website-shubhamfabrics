@@ -1,37 +1,3 @@
-export const heroSlides = [
-  {
-    id: 1,
-    title: "SHUBHAM FABRICS",
-    subtitle: "INDIA PRIVATE LIMITED",
-    tagline: "Weaving Quality, Creating Trust",
-    description:
-      "Discover handcrafted suit sets, regal anarkalis, and pure luxury textiles curated with master craftsmanship.",
-    image: "/products/plum-co-ord-set/look-1-standing-full.jpg",
-    objectPosition: "50% 12%",
-    link: "/clothing/co-ord-sets/dusty-plum-gold-embroidered-co-ord-set",
-  },
-  {
-    id: 2,
-    title: "TIMELESS SILK & GEORGETTE",
-    subtitle: "FESTIVE & CEREMONIAL EDITS",
-    tagline: "Woven Splendour & Intricate Zari",
-    description:
-      "Graceful silhouettes tailored with timeless craftsmanship and modern sophistication.",
-    image: "/products/jade-co-ord-set/look-2-standing-full.jpg",
-    objectPosition: "50% 12%",
-    link: "/clothing/co-ord-sets/jade-green-sequin-embroidered-co-ord-set",
-  },
-  {
-    id: 3,
-    title: "HANDCRAFTED KURTIS & TEXTILES",
-    subtitle: "EVERYDAY & FESTIVE EDITS",
-    tagline: "Botanical Prints & Pure Weaves",
-    description:
-      "Explore graceful designer kurtis and the tactile world of India's finest natural yarn weaves.",
-    link: "/clothing/kurtis",
-  },
-];
-
 export const workshopStrip = [
   {
     src: "/workshop/team-at-work-tables.jpg",

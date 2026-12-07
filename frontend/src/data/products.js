@@ -368,6 +368,7 @@ export const products = [
     },
     {
       id: "co-ord-02",
+      lookSlug: "look-1",
       name: "Dusty Plum Gold Embroidered Co-ord Set",
       slug: "dusty-plum-gold-embroidered-co-ord-set",
       category: "co-ord-sets",
@@ -404,6 +405,7 @@ export const products = [
     },
     {
       id: "co-ord-03",
+      lookSlug: "look-2",
       name: "Jade Green Sequin Embroidered Co-ord Set",
       slug: "jade-green-sequin-embroidered-co-ord-set",
       category: "co-ord-sets",
@@ -710,34 +712,5 @@ export const fabrics = [
     },
 ];
 
-export const bannerImage = "/assets/white_violet_dupatta-DGTY97nC.jpg";
 
-export const heroSlides = [
-    {
-      id: 1,
-      title: "SHUBHAM FABRICS",
-      subtitle: "INDIA PRIVATE LIMITED",
-      tagline: "Weaving Quality, Creating Trust",
-      description:
-        "Discover handcrafted suit sets, regal anarkalis, and pure luxury textiles curated with master craftsmanship.",
-      link: "/clothing/dresses",
-    },
-    {
-      id: 2,
-      title: "TIMELESS SILK & GEORGETTE",
-      subtitle: "FESTIVE & CEREMONIAL EDITS",
-      tagline: "Woven Splendour & Intricate Zari",
-      description:
-        "Graceful silhouettes tailored with timeless craftsmanship and modern sophistication.",
-      link: "/fall-in-love",
-    },
-    {
-      id: 3,
-      title: "HANDCRAFTED KURTIS & TEXTILES",
-      subtitle: "EVERYDAY & FESTIVE EDITS",
-      tagline: "Botanical Prints & Pure Weaves",
-      description:
-        "Explore graceful designer kurtis and the tactile world of India's finest natural yarn weaves.",
-      link: "/clothing/kurtis",
-    },
-];
+
