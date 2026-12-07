@@ -46,10 +46,7 @@ export const company = {
   navLinks: [
     { name: "Home", path: "/" },
     { name: "New Arrivals", path: "/new-arrivals" },
-    { name: "Clothing", path: "/clothing" },
     { name: "Fabrics", path: "/fabrics" },
-    { name: "Best Sellers", path: "/best-sellers" },
-    { name: "Fall in Love", path: "/fall-in-love" },
     { name: "About Us", path: "/about-us" },
     { name: "Contact", path: "/contact" },
   ],

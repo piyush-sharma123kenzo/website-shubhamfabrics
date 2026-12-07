@@ -80,22 +80,6 @@ export default function Footer() {
             <ul className="space-y-2.5 text-sm text-brand-ivory/75">
               <li>
                 <Link
-                  to="/fall-in-love"
-                  className="hover:text-brand-gold-light transition-colors"
-                >
-                  Fall in Love
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/clothing/dresses"
-                  className="hover:text-brand-gold-light transition-colors"
-                >
-                  Suit Sets & Dresses
-                </Link>
-              </li>
-              <li>
-                <Link
                   to="/fabrics"
                   className="hover:text-brand-gold-light transition-colors"
                 >

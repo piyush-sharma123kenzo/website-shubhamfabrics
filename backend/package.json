@@ -10,7 +10,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "admin:create-owner": "node scripts/create-owner.js",
-    "test": "node --test --test-concurrency=1 test/*.test.js"
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "admin:set-owner-password": "node scripts/set-owner-password.js"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

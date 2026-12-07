@@ -194,6 +194,27 @@ export default function About() {
           </div>
         </div>
       </div>
+
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
+        <span className="text-[10px] uppercase tracking-[0.3em] font-semibold text-brand-gold-dark block mb-3">
+          Enquiry
+        </span>
+        <h2 className="font-serif text-3xl sm:text-4xl text-brand-charcoal font-normal">
+          Have a question for us?
+        </h2>
+        <p className="text-sm text-brand-charcoal/70 leading-relaxed font-light mt-4">
+          Ask about fabric swatches, custom tailoring, bulk orders or a private showroom visit. Our team in Noida will reply directly.
+        </p>
+        <div className="pt-8">
+          <button
+            type="button"
+            onClick={() => openEnquiry({ item: "About Us Enquiry", type: "General" })}
+            className="px-8 py-3.5 bg-brand-charcoal text-brand-ivory text-xs uppercase tracking-[0.2em] font-semibold rounded-sm hover:bg-brand-gold-dark transition-colors shadow-sm"
+          >
+            Send an Enquiry
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

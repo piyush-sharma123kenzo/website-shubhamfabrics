@@ -17,13 +17,10 @@ import SearchOverlay from "./components/layout/SearchOverlay";
 import AccessEntry from "./pages/AccessEntry";
 import Home from "./pages/Home";
 import NewArrivals from "./pages/NewArrivals";
-import Clothing from "./pages/Clothing";
 import CategoryPage from "./pages/CategoryPage";
 import ProductDetail from "./pages/ProductDetail";
 import Fabrics from "./pages/Fabrics";
 import FabricDetail from "./pages/FabricDetail";
-import BestSellers from "./pages/BestSellers";
-import FallInLove from "./pages/FallInLove";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
@@ -37,13 +34,14 @@ function PublicSite() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/new-arrivals" element={<NewArrivals />} />
-          <Route path="/clothing" element={<Clothing />} />
+          {/* Removed sections redirect to the homepage so existing links do not break. */}
+          <Route path="/clothing" element={<Navigate to="/" replace />} />
           <Route path="/clothing/:category" element={<CategoryPage />} />
           <Route path="/clothing/:category/:slug" element={<ProductDetail />} />
           <Route path="/fabrics" element={<Fabrics />} />
           <Route path="/fabrics/:slug" element={<FabricDetail />} />
-          <Route path="/best-sellers" element={<BestSellers />} />
-          <Route path="/fall-in-love" element={<FallInLove />} />
+          <Route path="/best-sellers" element={<Navigate to="/" replace />} />
+          <Route path="/fall-in-love" element={<Navigate to="/" replace />} />
           <Route path="/about-us" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
