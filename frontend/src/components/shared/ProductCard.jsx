@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
+import { useLookCover } from "../../lib/useLookCover";
 
 // Shows only the picture and the dress name. A card for a Look opens that Look's page,
 // which displays every photograph of the Look.
 export function ProductCard({ product, className = "" }) {
+  const lookCover = useLookCover(product?.lookSlug);
   if (!product) return null;
 
   const to = product.lookSlug ? `/looks/${product.lookSlug}` : `/clothing/${product.category || "dresses"}/${product.slug}`;
-  const imageSrc = product.images?.[0];
+  const imageSrc = product.lookSlug ? lookCover : product.images?.[0];
 
   return (
     <div className={`group flex flex-col bg-transparent ${className}`}>

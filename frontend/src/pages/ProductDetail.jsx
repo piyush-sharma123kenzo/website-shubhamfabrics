@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowRight, ChevronRight, Maximize2, MessageSquare } from "lucide-react";
 import { products } from "../data/products";
 import { PageMeta } from "../components/shared/PageMeta";
@@ -12,6 +12,9 @@ export default function ProductDetail() {
   const product = products.find((p) => p.slug === slug) || products[0];
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
+  // Looks are shown on their own pages, with photos from the database.
+  if (product.lookSlug) return <Navigate to={`/looks/${product.lookSlug}`} replace />;
 
   const allImages = product.images || [];
   const images = allImages.filter(

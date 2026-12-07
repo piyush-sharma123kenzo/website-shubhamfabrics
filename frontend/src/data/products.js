@@ -383,13 +383,7 @@ export const products = [
         "A relaxed plum shirt-collar top with gold-toned floral embroidery across the collar, sleeve cuffs and body, worn with straight-leg trousers finished with matching embroidered hems.",
       story:
         "Look 1 of our co-ord edit: understated colour, handwork on the details, and an easy silhouette for everyday wear.",
-      images: [
-        "/products/plum-co-ord-set/look-1-standing-full.jpg",
-        "/products/plum-co-ord-set/look-1-front-detail.jpg",
-        "/products/plum-co-ord-set/look-1-back-embroidery.jpg",
-        "/products/plum-co-ord-set/look-1-seated.jpg",
-        "/products/plum-co-ord-set/look-1-pair-view.jpg",
-      ],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: false,
@@ -420,12 +414,7 @@ export const products = [
         "A relaxed jade-green shirt-collar top with coral and gold sequin floral embroidery across the collar, sleeve cuffs and body, worn with straight-leg trousers finished with matching embroidered hems.",
       story:
         "Look 2 of our co-ord edit: a fresh colour story with sequin handwork that catches the light.",
-      images: [
-        "/products/jade-co-ord-set/look-2-standing-full.jpg",
-        "/products/jade-co-ord-set/look-2-seated-front.jpg",
-        "/products/jade-co-ord-set/look-2-back-full.jpg",
-        "/products/jade-co-ord-set/look-2-back-detail.jpg",
-      ],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: false,

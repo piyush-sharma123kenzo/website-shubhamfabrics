@@ -8,6 +8,7 @@ import { ProductCard } from "../components/shared/ProductCard";
 import { valueProps, workshopStrip } from "../components/home/homeData";
 import { LookCarousel } from "../components/looks/LookCarousel";
 import { fetchPublishedLooks } from "../lib/looksApi";
+import { useLookCover } from "../lib/useLookCover";
 
 export default function Home() {
   const { openEnquiry } = useEnquiry();
@@ -25,6 +26,7 @@ export default function Home() {
   const coordEdit = products.filter((product) =>
     ["co-ord-02", "co-ord-03"].includes(product.id),
   );
+  const jadeCoverSrc = useLookCover("look-2");
 
   return (
     <>
@@ -52,11 +54,13 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             <div className="lg:col-span-5">
               <div className="relative aspect-[3/4] sm:aspect-[4/5] max-w-md mx-auto rounded-sm overflow-hidden shadow-2xl border border-brand-sand/80 bg-brand-charcoal group">
-                <img
-                  src="/products/jade-co-ord-set/look-2-seated-front.jpg"
-                  alt="Jade Green Sequin Embroidered Co-ord Set"
-                  className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-1000"
-                />
+                {jadeCoverSrc && (
+                  <img
+                    src={jadeCoverSrc}
+                    alt="Jade Green Sequin Embroidered Co-ord Set"
+                    className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-1000"
+                  />
+                )}
               </div>
             </div>
 
