@@ -163,3 +163,41 @@ model MediaAsset {
 
   @@index([folder])
 }
+
+// Looks: curated photo collections. Image bytes are stored in PostgreSQL (BYTEA via Bytes).
+// Stage: Looks Management. Exactly one cover image per Look is enforced in the service layer.
+model Look {
+  id           String      @id @default(cuid())
+  lookNumber   Int         @unique
+  title        String
+  slug         String      @unique
+  description  String?
+  displayOrder Int         @default(0)
+  isFeatured   Boolean     @default(false)
+  isPublished  Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  images       LookImage[]
+
+  @@index([isPublished, displayOrder])
+}
+
+model LookImage {
+  id           String   @id @default(cuid())
+  lookId       String
+  look         Look     @relation(fields: [lookId], references: [id], onDelete: Cascade)
+  imageName    String
+  mimeType     String
+  fileSize     Int
+  width        Int
+  height       Int
+  imageData    Bytes
+  thumbData    Bytes
+  altText      String?
+  displayOrder Int      @default(0)
+  isCoverImage Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([lookId, displayOrder])
+}

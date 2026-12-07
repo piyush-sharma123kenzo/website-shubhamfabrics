@@ -5,6 +5,8 @@ import enquiryRouter from "./routes/enquiry.js";
 import adminRouter from "./routes/admin.js";
 import adminEnquiriesRouter from "./routes/adminEnquiries.js";
 import adminMediaRouter from "./routes/adminMedia.js";
+import looksRouter from "./routes/looks.js";
+import adminLooksRouter from "./routes/adminLooks.js";
 import { adminApiLimiter } from "./middleware/rateLimit.js";
 import { AppError } from "./lib/errors.js";
 import { prisma } from "./lib/prisma.js";
@@ -54,6 +56,8 @@ export function createApp() {
   app.use("/api/admin", adminApiLimiter, adminRouter);
   app.use("/api/admin", adminApiLimiter, adminEnquiriesRouter);
   app.use("/api/admin", adminApiLimiter, adminMediaRouter);
+  app.use("/api/looks", looksRouter);
+  app.use("/api/admin/looks", adminApiLimiter, adminLooksRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ success: false, message: "Not found." });

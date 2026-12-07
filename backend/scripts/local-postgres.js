@@ -22,6 +22,7 @@ if (fresh) await pg.initialise();
 await pg.start();
 try {
   await pg.createDatabase("shubham");
+  await pg.createDatabase("shubham_test");
 } catch {
   // database already exists
 }
