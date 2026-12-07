@@ -64,7 +64,7 @@ export function LookCarousel({ looks }) {
               alt={item.cover.altText || `${item.title}, cover image`}
               width={item.cover.width}
               height={item.cover.height}
-              loading={i === 0 ? "eager" : "lazy"}
+              loading="eager"
               fetchPriority={i === 0 ? "high" : "auto"}
               className="absolute inset-0 w-full h-full object-cover object-[50%_15%] brightness-[0.85]"
             />
