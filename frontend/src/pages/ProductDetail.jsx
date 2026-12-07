@@ -65,12 +65,14 @@ export default function ProductDetail() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           <div className="lg:col-span-7 space-y-4">
             <div className="relative aspect-[4/5] bg-brand-cream rounded-sm overflow-hidden shadow-md group">
-              <img
-                src={images[activeIndex] || images[0]}
-                alt={`${product.name} view ${activeIndex + 1}`}
-                className="w-full h-full object-cover object-top cursor-zoom-in transition-transform duration-500 hover:scale-105"
-                onClick={() => setIsLightboxOpen(true)}
-              />
+              {(images[activeIndex] || images[0]) && (
+                <img
+                  src={images[activeIndex] || images[0]}
+                  alt={`${product.name} view ${activeIndex + 1}`}
+                  className="w-full h-full object-cover object-top cursor-zoom-in transition-transform duration-500 hover:scale-105"
+                  onClick={() => setIsLightboxOpen(true)}
+                />
+              )}
               <button
                 onClick={() => setIsLightboxOpen(true)}
                 className="absolute bottom-4 right-4 p-2.5 bg-brand-dark/70 hover:bg-brand-dark text-brand-ivory rounded-full backdrop-blur-sm transition-colors"
@@ -218,11 +220,13 @@ export default function ProductDetail() {
             </div>
             <div className="lg:col-span-6 flex justify-center">
               <div className="w-full max-w-md aspect-[3/4] sm:aspect-[4/5] rounded-sm overflow-hidden shadow-xl border border-brand-sand bg-brand-cream">
-                <img
-                  src={images[1] || images[0]}
-                  alt={`${product.name} craftsmanship story`}
-                  className="w-full h-full object-cover object-top"
-                />
+                {(images[1] || images[0]) && (
+                  <img
+                    src={images[1] || images[0]}
+                    alt={`${product.name} craftsmanship story`}
+                    className="w-full h-full object-cover object-top"
+                  />
+                )}
               </div>
             </div>
           </div>

@@ -123,11 +123,13 @@ export default function SearchOverlay() {
                       onClick={closeSearch}
                       className="flex items-center gap-3 p-2.5 bg-brand-cream/50 hover:bg-brand-cream rounded-sm border border-brand-sand/60 transition-colors group"
                     >
-                      <img
-                        src={product.images[0]}
-                        alt={product.name}
-                        className="w-12 h-14 object-cover rounded-sm shrink-0"
-                      />
+                      {product.images[0] && (
+                        <img
+                          src={product.images[0]}
+                          alt={product.name}
+                          className="w-12 h-14 object-cover rounded-sm shrink-0"
+                        />
+                      )}
                       <div className="min-w-0 flex-grow">
                         <h4 className="font-serif text-sm font-medium text-brand-charcoal group-hover:text-brand-gold-dark truncate">
                           {product.name}
@@ -157,11 +159,13 @@ export default function SearchOverlay() {
                       onClick={closeSearch}
                       className="flex items-center gap-3 p-2.5 bg-brand-cream/50 hover:bg-brand-cream rounded-sm border border-brand-sand/60 transition-colors group"
                     >
-                      <img
-                        src={fabric.textureImage}
-                        alt={fabric.name}
-                        className="w-12 h-12 object-cover rounded-sm shrink-0"
-                      />
+                      {fabric.textureImage && (
+                        <img
+                          src={fabric.textureImage}
+                          alt={fabric.name}
+                          className="w-12 h-12 object-cover rounded-sm shrink-0"
+                        />
+                      )}
                       <div className="min-w-0 flex-grow">
                         <h4 className="font-serif text-sm font-medium text-brand-charcoal group-hover:text-brand-gold-dark">
                           {fabric.name}

@@ -6,8 +6,6 @@ export const categories = [
     slug: "dresses",
     description:
       "Graceful handcrafted suit sets, Punjabi salwar suits, and silk festive ensembles curated for timeless elegance.",
-    image: "/suit_set_editorial.jpg",
-    secondaryImage: "/suit_wine_velvet.jpg",
     subcategories: ["Suit Sets", "Punjabi Salwar Suits", "Silk Ensembles"],
   },
   {
@@ -17,8 +15,6 @@ export const categories = [
     slug: "kurtis",
     description:
       "Versatile, breathable kurtis featuring handcrafted block prints, delicate thread work, and flattering cuts.",
-    image: "/kurti_editorial.jpg",
-    secondaryImage: "/cotton_blockprint_texture.jpg",
     subcategories: [
       "Straight Kurtis",
       "A-Line Kurtis",
@@ -33,8 +29,6 @@ export const categories = [
     slug: "dupattas",
     description:
       "Statement dupattas in georgette, chanderi, and organza with delicate zari borders and floral motifs.",
-    image: "/dupatta_rose_gold.jpg",
-    secondaryImage: "/hero_editorial.jpg",
     subcategories: ["Zari Dupattas", "Banarasi Drapes", "Printed Georgette"],
   },
   {
@@ -44,8 +38,6 @@ export const categories = [
     slug: "co-ord-sets",
     description:
       "Effortless top-and-bottom pairings crafted from breathable cottons and linens for modern understated luxury.",
-    image: "/coord_linen_oatmeal.jpg",
-    secondaryImage: "/kurti_editorial.jpg",
     subcategories: [
       "Tunic & Pant Sets",
       "Short Kurti Sets",
@@ -59,8 +51,6 @@ export const categories = [
     slug: "ethnic-sets",
     description:
       "Harmoniously coordinated kurta, pant, and dupatta sets designed with heritage motifs and impeccable tailoring.",
-    image: "/chikankari_ivory_set.jpg",
-    secondaryImage: "/suit_set_editorial.jpg",
     subcategories: ["3-Piece Sets", "Straight Cut Sets", "Festive Sets"],
   },
   {
@@ -70,8 +60,6 @@ export const categories = [
     slug: "anarkali",
     description:
       "Voluminous royal flares accented with gota patti, delicate embroidery, and regal necklines.",
-    image: "/anarkali_crimson.jpg",
-    secondaryImage: "/hero_editorial.jpg",
     subcategories: [
       "Floor Length Anarkalis",
       "Angrakha Anarkalis",
@@ -85,8 +73,6 @@ export const categories = [
     slug: "sharara-sets",
     description:
       "Wide-flared tiered shararas matched with embroidered short kurtas for weddings and festive celebrations.",
-    image: "/sharara_peach.jpg",
-    secondaryImage: "/suit_set_editorial.jpg",
     subcategories: ["Gharara Sets", "Flared Shararas", "Cape Sharara Sets"],
   },
   {
@@ -96,8 +82,6 @@ export const categories = [
     slug: "traditional-wear",
     description:
       "Timeless handcrafted ceremonial attire steeped in Indian culture, heritage weaves, and artisanal mastery.",
-    image: "/traditional_emerald_brocade.jpg",
-    secondaryImage: "/dupatta_rose_gold.jpg",
     subcategories: ["Festive Regalia", "Heritage Weaves", "Occasion Wear"],
   },
 ];

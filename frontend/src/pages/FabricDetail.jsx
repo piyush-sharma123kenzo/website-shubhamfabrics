@@ -19,10 +19,9 @@ export default function FabricDetail() {
       p.fabricSlug === fabric.slug ||
       p.fabric.toLowerCase() === fabric.name.toLowerCase(),
   );
-  const galleryImages = fabric.gallery || [
-    fabric.heroImage,
-    fabric.textureImage,
-  ];
+  const galleryImages = (
+    fabric.gallery || [fabric.heroImage, fabric.textureImage]
+  ).filter(Boolean);
 
   return (
     <div className="pt-28 pb-24 bg-brand-ivory min-h-screen">
@@ -62,11 +61,13 @@ export default function FabricDetail() {
 
         <div className="relative rounded-sm overflow-hidden bg-brand-dark text-brand-ivory mb-16 shadow-2xl">
           <div className="aspect-[16/9] sm:aspect-[21/9] w-full relative">
-            <img
-              src={fabric.heroImage}
-              alt={fabric.name}
-              className="w-full h-full object-cover filter brightness-[0.7]"
-            />
+            {fabric.heroImage && (
+              <img
+                src={fabric.heroImage}
+                alt={fabric.name}
+                className="w-full h-full object-cover filter brightness-[0.7]"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
           </div>
           <div className="absolute bottom-0 inset-x-0 p-6 sm:p-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -139,12 +140,14 @@ export default function FabricDetail() {
 
           <div className="lg:col-span-6">
             <div className="relative aspect-[4/3] rounded-sm overflow-hidden shadow-2xl border border-brand-sand group">
-              <img
-                src={fabric.textureImage}
-                alt={`${fabric.name} macro weave`}
-                className="w-full h-full object-cover cursor-zoom-in group-hover:scale-105 transition-transform duration-700"
-                onClick={() => setIsLightboxOpen(true)}
-              />
+              {fabric.textureImage && (
+                <img
+                  src={fabric.textureImage}
+                  alt={`${fabric.name} macro weave`}
+                  className="w-full h-full object-cover cursor-zoom-in group-hover:scale-105 transition-transform duration-700"
+                  onClick={() => setIsLightboxOpen(true)}
+                />
+              )}
               <button
                 onClick={() => setIsLightboxOpen(true)}
                 className="absolute bottom-4 right-4 p-2.5 bg-brand-dark/70 text-brand-ivory rounded-full backdrop-blur-sm hover:bg-brand-dark transition-colors"

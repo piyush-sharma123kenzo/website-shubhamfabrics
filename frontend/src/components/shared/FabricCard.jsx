@@ -15,12 +15,14 @@ export function FabricCard({ fabric, className = "" }) {
         to={fabricPath}
         className="relative aspect-[4/3] sm:aspect-[1/1] overflow-hidden block bg-brand-sand/50"
       >
-        <img
-          src={imageSrc}
-          alt={`${fabric.name} pure textile texture`}
-          loading="lazy"
-          className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-out"
-        />
+        {imageSrc && (
+          <img
+            src={imageSrc}
+            alt={`${fabric.name} pure textile texture`}
+            loading="lazy"
+            className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 ease-out"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
         <div className="absolute top-3 left-3">
           <span className="text-[9px] uppercase tracking-[0.2em] font-medium bg-brand-ivory/90 backdrop-blur-sm text-brand-charcoal px-2 py-0.5 rounded-sm">

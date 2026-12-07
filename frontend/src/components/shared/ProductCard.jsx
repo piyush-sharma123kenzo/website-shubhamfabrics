@@ -8,18 +8,20 @@ export function ProductCard({ product, className = "" }) {
   if (!product) return null;
 
   const productPath = `/clothing/${product.category || "dresses"}/${product.slug}`;
-  const imageSrc = product.images?.[0] || "/suit_set_editorial.jpg";
+  const imageSrc = product.images?.[0];
 
   return (
     <div className={`group flex flex-col bg-transparent ${className}`}>
       <div className="relative aspect-[3/4] sm:aspect-[4/5] overflow-hidden bg-brand-cream rounded-sm">
         <Link to={productPath} className="block w-full h-full">
-          <img
-            src={imageSrc}
-            alt={product.name}
-            loading="lazy"
-            className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-700 ease-out"
-          />
+          {imageSrc && (
+            <img
+              src={imageSrc}
+              alt={product.name}
+              loading="lazy"
+              className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-700 ease-out"
+            />
+          )}
         </Link>
 
         <div className="absolute top-3 left-3 flex flex-col gap-1 pointer-events-none">

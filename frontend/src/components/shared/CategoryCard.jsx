@@ -11,12 +11,14 @@ export function CategoryCard({ category, className = "" }) {
       to={categoryPath}
       className={`group relative overflow-hidden aspect-[3/4] rounded-sm block bg-brand-cream ${className}`}
     >
-      <img
-        src={category.image}
-        alt={category.name}
-        loading="lazy"
-        className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-700 ease-out"
-      />
+      {category.image && (
+        <img
+          src={category.image}
+          alt={category.name}
+          loading="lazy"
+          className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-700 ease-out"
+        />
+      )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent transition-opacity duration-300" />
       <div className="absolute inset-0 p-5 flex flex-col justify-end text-brand-ivory">
         <p className="text-[10px] uppercase tracking-[0.25em] text-brand-gold-light font-medium mb-1">

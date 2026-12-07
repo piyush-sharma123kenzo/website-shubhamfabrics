@@ -15,7 +15,7 @@ export const products = [
         "An opulent three-piece festive suit set rendered in luminous ivory silk, adorned with intricate floral threadwork and gilded zari detailing along the neckline and hem.",
       story:
         "Designed for grand celebrations, this silk suit set embodies regal Indian craftsmanship. The interplay of luminous silk fibers with traditional zari creates a celestial glow.",
-      images: ["/suit_set_editorial.jpg", "/suit_salwar_walk_2.jpg"],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: true,
@@ -46,7 +46,7 @@ export const products = [
         "A majestic deep plum velvet suit featuring heritage zardozi and antique tilla neckline embroidery, paired with a fluid mauve satin salwar and embroidered sheer dupatta.",
       story:
         "Evoking the royal grandeur of historic North Indian courts, this velvet suit set provides regal warmth and dramatic elegance for winter celebrations.",
-      images: ["/suit_wine_velvet.jpg", "/suit_salwar_walk_2.jpg"],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: true,
@@ -76,7 +76,7 @@ export const products = [
         "An effortless daily wear cotton salwar suit in ivory with turquoise botanical vines, paired with a matching printed pleated salwar and a contrast border dupatta.",
       story:
         "Crafted for pure comfort and understated beauty, this suit set celebrates traditional hand-block printing on featherlight organic cotton.",
-      images: ["/suit_cotton_printed.jpg", "/suit_salwar_walk_1.jpg"],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: false,
@@ -107,7 +107,7 @@ export const products = [
         "A vibrant sunshine mustard yellow suit salwar with dense mirror embellishments and gotta patti, paired with a pleated patiala salwar and tasseled dupatta.",
       story:
         "A showstopping festive look celebrating Punjabi vibrancy and joy. The intricate mirror motifs reflect ambient light with joyous sparkle.",
-      images: ["/yellow_salwar_suit.jpg", "/suit_set_editorial.jpg"],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: true,
@@ -138,9 +138,6 @@ export const products = [
       story:
         "Commanding attention with deep jewel tones and royal heritage cuts, this piece is tailor-made for grand family weddings and festive celebrations.",
       images: [
-        "/suit_salwar_walk_1.jpg",
-        "/suit_salwar_walk_2.jpg",
-        "/suit_salwar_walk_3.jpg",
       ],
       featured: true,
       newArrival: true,
@@ -171,7 +168,7 @@ export const products = [
         "An airy straight-fit cotton kurti featuring hand-block inspired botanical motifs in soothing emerald and sage hues, finished with delicate wooden buttons.",
       story:
         "Crafted for effortless daily elegance, this kurti showcases the timeless beauty of artisanal block prints on pure breathable cotton.",
-      images: ["/kurti_editorial.jpg", "/suit_cotton_printed.jpg"],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: true,
@@ -202,7 +199,7 @@ export const products = [
         "A regal straight-cut chanderi silk kurti in deep royal navy blue, highlighted by rich antique gold zardozi needlework along the neckline and sleeves.",
       story:
         "Woven from rich chanderi silk and embellished by skilled Rajasthani master zardozi artisans, blending traditional grandeur with clean modern tailoring.",
-      images: ["/kurti_straight.jpg"],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: false,
@@ -233,7 +230,7 @@ export const products = [
         "A graceful A-line silhouette in soft blush rose featuring artisanal gota patti appliqué on the flared hemline and neckline.",
       story:
         "Inspired by royal Mewar festivities, this flared A-line kurti moves with poetic fluidity and captures sunlight through fine metallic ribbon embroidery.",
-      images: ["/kurti_aline.jpg"],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: true,
@@ -263,7 +260,7 @@ export const products = [
         "An understated, modern relaxed kurti crafted in earthy sage green pure linen, detailed with wooden buttons and deep functional side pockets.",
       story:
         "Celebrates the pure, organic texture of hand-spun natural linen. Designed for warm summer afternoons, gallery strolls, and effortless everyday poise.",
-      images: ["/kurti_linen.jpg"],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: false,
@@ -294,7 +291,7 @@ export const products = [
         "A dramatic 2.5-meter georgette drape shimmering with rose and gold botanical motifs, framed by handcrafted lace border accents.",
       story:
         "A statement piece designed to elevate any simple kurta or lehenga with ethereal weight that catches the light with every step.",
-      images: ["/dupatta_rose_gold.jpg", "/white_violet_dupatta.jpg"],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: true,
@@ -324,7 +321,7 @@ export const products = [
         "An ethereal luxury white and lavender-violet gradient dupatta with fine gold zari floral borders and hand-twisted corner tassels.",
       story:
         "As featured in our signature Fall in Love campaign, capturing the poetry of color gradient and floating silk movement.",
-      images: ["/white_violet_dupatta.jpg", "/dupatta_rose_gold.jpg"],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: true,
@@ -354,7 +351,7 @@ export const products = [
         "A tailored asymmetric tunic paired with straight cropped trousers, celebrating clean architectural lines and pure organic linen texture.",
       story:
         "Redefining Indian resort and everyday style through quiet luxury and breathable natural fibers.",
-      images: ["/coord_linen_oatmeal.jpg", "/kurti_editorial.jpg"],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: true,
@@ -456,7 +453,7 @@ export const products = [
         "A breathtaking ivory ensemble adorned with traditional Chikankari shadow-work, paired with scalloped flared trousers and a featherlight mulmul dupatta.",
       story:
         "A tribute to the subtle elegance of Awadhi craftsmanship, creating an aura of quiet nobility and timeless grace.",
-      images: ["/chikankari_ivory_set.jpg", "/yellow_salwar_suit.jpg"],
+      images: [],
       featured: true,
       newArrival: true,
       bestSeller: true,
@@ -487,9 +484,6 @@ export const products = [
       story:
         "Channeling the splendour of Mughal court couture, this flared anarkali floats with dramatic presence.",
       images: [
-        "/anarkali_crimson.jpg",
-        "/yellow_salwar_suit.jpg",
-        "/suit_salwar_walk_2.jpg",
       ],
       featured: true,
       newArrival: false,
@@ -521,7 +515,7 @@ export const products = [
         "A chic short peplum kurta detailed with real mirror work and gota ribbons, paired with an ultra-wide tiered sharara bottom.",
       story:
         "Bringing modern playful drama to traditional wedding celebrations in a romantic dusty peach palette.",
-      images: ["/sharara_peach.jpg", "/suit_salwar_walk_3.jpg"],
+      images: [],
       featured: true,
       newArrival: false,
       bestSeller: true,
@@ -551,7 +545,7 @@ export const products = [
         "A stately emerald green kurta set woven with authentic heritage motifs, accented by handcrafted gold buttons and an organza dupatta.",
       story:
         "Woven in the heartlands of Indian handlooms, this piece carries the legacy of ancient weaving traditions into the wardrobe of the modern connoisseur.",
-      images: ["/traditional_emerald_brocade.jpg", "/yellow_salwar_suit.jpg"],
+      images: [],
       featured: true,
       newArrival: false,
       bestSeller: true,
@@ -573,12 +567,7 @@ export const fabrics = [
       name: "Cotton",
       slug: "cotton",
       tagline: "Natural. Comfortable. Timeless.",
-      heroImage: "/fabric_cotton.jpg",
-      textureImage: "/fabric_cotton.jpg",
       gallery: [
-        "/fabric_cotton.jpg",
-        "/cotton_blockprint_texture.jpg",
-        "/artisanal_fabrics_hero.jpg",
       ],
       feel: "Soft, breathable, cooling, and skin-friendly natural staple.",
       drape: "Crisp yet gentle drape that softens beautifully with every wash.",
@@ -600,9 +589,7 @@ export const fabrics = [
       name: "Rayon",
       slug: "rayon",
       tagline: "Fluid. Silky. Effortless.",
-      heroImage: "/fabric_rayon.jpg",
-      textureImage: "/fabric_rayon.jpg",
-      gallery: ["/fabric_rayon.jpg", "/sharara_peach.jpg"],
+      gallery: [],
       feel: "Smooth, cool to the touch, semi-lustrous, and ultra-fluid.",
       drape:
         "Cascading waterfall drape that contours gracefully without stiffness.",
@@ -623,12 +610,7 @@ export const fabrics = [
       name: "Georgette",
       slug: "georgette",
       tagline: "Sheer. Bouncy. Sculptural.",
-      heroImage: "/fabric_georgette.jpg",
-      textureImage: "/fabric_georgette.jpg",
       gallery: [
-        "/fabric_georgette.jpg",
-        "/dupatta_rose_gold.jpg",
-        "/anarkali_crimson.jpg",
       ],
       feel: "Granular, lightweight, airy, and delicately textured.",
       drape: "Flowing, springy drape with ethereal bounce and volume.",
@@ -649,12 +631,7 @@ export const fabrics = [
       name: "Silk",
       slug: "silk",
       tagline: "Lustrous. Regal. Everlasting.",
-      heroImage: "/fabric_silk.jpg",
-      textureImage: "/fabric_silk.jpg",
       gallery: [
-        "/fabric_silk.jpg",
-        "/suit_set_editorial.jpg",
-        "/hero_editorial.jpg",
       ],
       feel: "Rich, supple, shimmering natural protein fiber with regal body.",
       drape: "Architectural yet fluid drape with opulent natural sheen.",
@@ -676,9 +653,7 @@ export const fabrics = [
       name: "Linen",
       slug: "linen",
       tagline: "Earthy. Textural. Understated.",
-      heroImage: "/fabric_linen.jpg",
-      textureImage: "/fabric_linen.jpg",
-      gallery: ["/fabric_linen.jpg", "/coord_linen_oatmeal.jpg"],
+      gallery: [],
       feel: "Crisp, distinctive natural slub texture, highly absorbent.",
       drape:
         "Structured, refined drape that softens into elegant lived-in folds.",
@@ -699,9 +674,7 @@ export const fabrics = [
       name: "Crepe",
       slug: "crepe",
       tagline: "Pebbled. Elegant. Resilient.",
-      heroImage: "/fabric_crepe.jpg",
-      textureImage: "/fabric_crepe.jpg",
-      gallery: ["/fabric_crepe.jpg", "/traditional_emerald_brocade.jpg"],
+      gallery: [],
       feel: "Distinct 3D pebbled surface, wrinkle-resistant and silky.",
       drape: "Heavy, slinky drape that skims the silhouette effortlessly.",
       weave: "Tight, high-twist crepe yarn construction.",
@@ -720,9 +693,7 @@ export const fabrics = [
       name: "Muslin",
       slug: "muslin",
       tagline: "Featherlight. Pure. Heritage.",
-      heroImage: "/fabric_muslin.jpg",
-      textureImage: "/fabric_muslin.jpg",
-      gallery: ["/fabric_muslin.jpg", "/chikankari_ivory_set.jpg"],
+      gallery: [],
       feel: "Gossamer-fine, whisper-soft, and cloud-like against the skin.",
       drape: "Delicate, airy floating drape with ethereal softness.",
       weave: "Superfine plain weave with ultra-high yarn count.",
@@ -749,7 +720,6 @@ export const heroSlides = [
       tagline: "Weaving Quality, Creating Trust",
       description:
         "Discover handcrafted suit sets, regal anarkalis, and pure luxury textiles curated with master craftsmanship.",
-      image: "/suit_set_editorial.jpg",
       link: "/clothing/dresses",
     },
     {
@@ -759,7 +729,6 @@ export const heroSlides = [
       tagline: "Woven Splendour & Intricate Zari",
       description:
         "Graceful silhouettes tailored with timeless craftsmanship and modern sophistication.",
-      image: "/hero_editorial.jpg",
       link: "/fall-in-love",
     },
     {
@@ -769,7 +738,6 @@ export const heroSlides = [
       tagline: "Botanical Prints & Pure Weaves",
       description:
         "Explore graceful designer kurtis and the tactile world of India's finest natural yarn weaves.",
-      image: "/kurti_editorial.jpg",
       link: "/clothing/kurtis",
     },
 ];

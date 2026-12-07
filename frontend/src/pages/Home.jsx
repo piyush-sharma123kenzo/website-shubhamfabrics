@@ -40,11 +40,14 @@ export default function Home() {
             key={item.id}
             className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${i === index ? "opacity-100 scale-100" : "opacity-0 scale-105 pointer-events-none"}`}
           >
-            <img
-              src={item.image}
-              alt={item.title}
-              className="w-full h-full object-cover object-center filter brightness-[0.85]"
-            />
+            {item.image && (
+              <img
+                src={item.image}
+                alt={item.title}
+                style={{ objectPosition: item.objectPosition || "50% 50%" }}
+                className="w-full h-full object-cover filter brightness-[0.85]"
+              />
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30" />
             <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/15 to-transparent" />
           </div>
@@ -112,18 +115,11 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             <div className="lg:col-span-5">
               <div className="relative aspect-[3/4] sm:aspect-[4/5] max-w-md mx-auto rounded-sm overflow-hidden shadow-2xl border border-brand-sand/80 bg-brand-charcoal group">
-                <video
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  poster="/suit_salwar_walk_1.jpg"
+                <img
+                  src="/products/jade-co-ord-set/look-2-seated-front.jpg"
+                  alt="Jade Green Sequin Embroidered Co-ord Set"
                   className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-1000"
-                >
-                  <source src="/suit_salwar_walking.mp4" type="video/mp4" />
-                  Your browser does not support the video tag.
-                </video>
+                />
               </div>
             </div>
 
@@ -335,11 +331,6 @@ export default function Home() {
 
       <section className="relative py-28 md:py-36 bg-brand-dark text-brand-ivory overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <img
-            src="/white_violet_dupatta.jpg"
-            alt="Fall in Love Editorial - Premium White and Violet Dupatta"
-            className="w-full h-full object-cover object-top sm:object-center filter brightness-[0.9] contrast-[1.03]"
-          />
           <div className="absolute inset-0 bg-gradient-to-r from-brand-dark/90 via-brand-dark/50 to-transparent" />
         </div>
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -394,11 +385,6 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-4">
               <div className="aspect-[3/4] sm:aspect-[4/5] rounded-sm overflow-hidden shadow-lg border border-brand-sand bg-brand-cream">
-                <img
-                  src="/artisanal_fabrics_hero.jpg"
-                  alt="Shubham Fabrics Rolls and Bolts"
-                  className="w-full h-full object-cover object-top"
-                />
               </div>
             </div>
 
@@ -425,11 +411,6 @@ export default function Home() {
 
             <div className="lg:col-span-4">
               <div className="aspect-[3/4] sm:aspect-[4/5] rounded-sm overflow-hidden shadow-lg border border-brand-sand bg-brand-cream">
-                <img
-                  src="/sharara_peach.jpg"
-                  alt="Graceful Traditional Women's Fashion"
-                  className="w-full h-full object-cover object-top"
-                />
               </div>
             </div>
           </div>

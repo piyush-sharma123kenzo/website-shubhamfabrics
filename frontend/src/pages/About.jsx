@@ -4,8 +4,8 @@ import { PageMeta } from "../components/shared/PageMeta";
 import { SectionHeader } from "../components/shared/SectionHeader";
 import { useEnquiry } from "../context/EnquiryContext";
 
-const silkImage = "/fabric_silk.jpg";
-const salwarImage = "/yellow_salwar_suit.jpg";
+const silkImage = null;
+const salwarImage = null;
 
 const workshopPhotos = [
   {
@@ -117,11 +117,13 @@ export default function About() {
               <div className="relative group">
                 <div className="p-2 sm:p-2.5 rounded-t-[90px] sm:rounded-t-[130px] rounded-b-sm border border-brand-gold/40 bg-white/70 shadow-lg backdrop-blur-xs transition-transform duration-500 group-hover:-translate-y-1">
                   <div className="aspect-[3/4] sm:aspect-[4/5] rounded-t-[80px] sm:rounded-t-[120px] rounded-b-xs overflow-hidden bg-brand-cream relative shadow-inner">
-                    <img
-                      src={silkImage}
-                      alt="Pure Silk Textiles at Shubham Fabrics"
-                      className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-                    />
+                    {silkImage && (
+                      <img
+                        src={silkImage}
+                        alt="Pure Silk Textiles at Shubham Fabrics"
+                        className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                      />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                     <div className="absolute bottom-3 sm:bottom-4 inset-x-2 sm:inset-x-3 text-center text-brand-ivory">
                       <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.25em] font-medium text-brand-gold-light block">
@@ -138,11 +140,13 @@ export default function About() {
               <div className="relative group sm:-translate-y-6">
                 <div className="p-2 sm:p-2.5 rounded-t-[90px] sm:rounded-t-[130px] rounded-b-sm border border-brand-gold/50 bg-white/80 shadow-xl backdrop-blur-xs transition-transform duration-500 group-hover:-translate-y-1">
                   <div className="aspect-[3/4] sm:aspect-[4/5] rounded-t-[80px] sm:rounded-t-[120px] rounded-b-xs overflow-hidden bg-brand-cream relative shadow-inner">
-                    <img
-                      src={salwarImage}
-                      alt="Embroidered Yellow Punjabi Salwar Suit"
-                      className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-700"
-                    />
+                    {salwarImage && (
+                      <img
+                        src={salwarImage}
+                        alt="Embroidered Yellow Punjabi Salwar Suit"
+                        className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-700"
+                      />
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
                     <div className="absolute bottom-3 sm:bottom-4 inset-x-2 sm:inset-x-3 text-center text-brand-ivory">
                       <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.25em] font-medium text-brand-gold-light block">

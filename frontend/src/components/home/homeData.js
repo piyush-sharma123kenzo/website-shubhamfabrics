@@ -6,8 +6,9 @@ export const heroSlides = [
     tagline: "Weaving Quality, Creating Trust",
     description:
       "Discover handcrafted suit sets, regal anarkalis, and pure luxury textiles curated with master craftsmanship.",
-    image: "/suit_set_editorial.jpg",
-    link: "/clothing/dresses",
+    image: "/products/plum-co-ord-set/look-1-standing-full.jpg",
+    objectPosition: "50% 12%",
+    link: "/clothing/co-ord-sets/dusty-plum-gold-embroidered-co-ord-set",
   },
   {
     id: 2,
@@ -16,8 +17,9 @@ export const heroSlides = [
     tagline: "Woven Splendour & Intricate Zari",
     description:
       "Graceful silhouettes tailored with timeless craftsmanship and modern sophistication.",
-    image: "/hero_editorial.jpg",
-    link: "/fall-in-love",
+    image: "/products/jade-co-ord-set/look-2-standing-full.jpg",
+    objectPosition: "50% 12%",
+    link: "/clothing/co-ord-sets/jade-green-sequin-embroidered-co-ord-set",
   },
   {
     id: 3,
@@ -26,7 +28,6 @@ export const heroSlides = [
     tagline: "Botanical Prints & Pure Weaves",
     description:
       "Explore graceful designer kurtis and the tactile world of India's finest natural yarn weaves.",
-    image: "/kurti_editorial.jpg",
     link: "/clothing/kurtis",
   },
 ];
