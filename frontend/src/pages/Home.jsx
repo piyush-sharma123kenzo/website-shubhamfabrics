@@ -4,28 +4,28 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { products } from "../data/products";
 import { useEnquiry } from "../context/EnquiryContext";
 import { PageMeta } from "../components/shared/PageMeta";
-import { ProductCard } from "../components/shared/ProductCard";
 import { valueProps, workshopStrip } from "../components/home/homeData";
 import { LookCarousel } from "../components/looks/LookCarousel";
-import { fetchPublishedLooks } from "../lib/looksApi";
+import { absoluteImageUrl, fetchFeaturedLooks, fetchPublishedLooks } from "../lib/looksApi";
 import { useLookCover } from "../lib/useLookCover";
 
 export default function Home() {
   const { openEnquiry } = useEnquiry();
   const [looks, setLooks] = useState(null);
   const [looksError, setLooksError] = useState(false);
+  const [featuredLooks, setFeaturedLooks] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
     fetchPublishedLooks()
       .then((data) => { if (!cancelled) setLooks(data); })
       .catch(() => { if (!cancelled) { setLooks([]); setLooksError(true); } });
+    fetchFeaturedLooks()
+      .then((data) => { if (!cancelled) setFeaturedLooks(data); })
+      .catch(() => { if (!cancelled) setFeaturedLooks([]); });
     return () => { cancelled = true; };
   }, []);
 
-  const coordEdit = products.filter((product) =>
-    ["co-ord-02", "co-ord-03"].includes(product.id),
-  );
   // The cover comes from the Look linked to this product, so no Look slug is hardcoded here.
   const jadeProduct = products.find((product) => product.id === "co-ord-03");
   const jadeCoverSrc = useLookCover(jadeProduct?.lookSlug);
@@ -152,33 +152,86 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-24 bg-brand-cream/60 border-t border-brand-sand">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
-            <div>
-              <div className="flex items-center gap-3 mb-2">
-                <span className="w-8 h-[1px] bg-brand-gold" />
-                <p className="text-xs tracking-[0.25em] uppercase font-semibold text-brand-gold-dark">
-                  CO-ORD EDIT
-                </p>
+      {(featuredLooks === null || featuredLooks.length > 0) && (
+        <section className="py-24 bg-brand-cream/60 border-t border-brand-sand" aria-labelledby="trending-looks-heading">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
+              <div>
+                <div className="flex items-center gap-3 mb-2">
+                  <span className="w-8 h-[1px] bg-brand-gold" />
+                  <p className="text-xs tracking-[0.25em] uppercase font-semibold text-brand-gold-dark">
+                    TRENDING NOW
+                  </p>
+                </div>
+                <h2 id="trending-looks-heading" className="text-3xl sm:text-4xl font-serif text-brand-charcoal font-normal">
+                  The Looks everyone is asking for.
+                </h2>
               </div>
-              <h2 className="text-3xl sm:text-4xl font-serif text-brand-charcoal font-normal">
-                Embroidered co-ords, in two colourways.
-              </h2>
+              <Link
+                to="/looks"
+                className="mt-4 md:mt-0 text-xs uppercase tracking-[0.2em] font-medium text-brand-charcoal hover:text-brand-gold-dark transition-colors inline-flex items-center gap-1.5"
+              >
+                <span>View All Looks</span>
+                <ArrowRight className="w-3.5 h-3.5 text-brand-gold-dark" />
+              </Link>
             </div>
-            <Link
-              to="/clothing/co-ord-sets"
-              className="mt-4 md:mt-0 text-xs uppercase tracking-[0.2em] font-medium text-brand-charcoal hover:text-brand-gold-dark transition-colors inline-flex items-center gap-1.5"
-            >
-              <span>View All Co-ords</span>
-              <ArrowRight className="w-3.5 h-3.5 text-brand-gold-dark" />
-            </Link>
+
+            {featuredLooks === null && (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6" aria-busy="true" aria-label="Loading featured Looks">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="aspect-[4/5] bg-brand-cream animate-pulse rounded-sm" />
+                ))}
+              </div>
+            )}
+
+            {featuredLooks && featuredLooks.length > 0 && (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                {featuredLooks.slice(0, 4).map((look) => (
+                  <Link key={look.id} to={`/looks/${look.slug}`} className="group block">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-brand-cream border border-brand-sand/70 shadow-md">
+                      {look.cover && (
+                        <img
+                          src={absoluteImageUrl(look.cover.thumb)}
+                          alt={look.cover.altText || `${look.title}, cover image`}
+                          width={look.cover.width}
+                          height={look.cover.height}
+                          loading="lazy"
+                          className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                        />
+                      )}
+                    </div>
+                    <p className="mt-4 text-[10px] uppercase tracking-[0.25em] font-semibold text-brand-gold-dark">LOOK {look.lookNumber}</p>
+                    <h3 className="mt-1 font-serif text-lg sm:text-xl text-brand-charcoal font-normal group-hover:text-brand-gold-dark transition-colors">
+                      {look.title}
+                    </h3>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
-            {coordEdit.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
+        </section>
+      )}
+
+      <section className="py-24 bg-brand-ivory border-t border-brand-sand" aria-labelledby="private-viewing-heading">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-6">
+          <div className="flex items-center justify-center gap-3">
+            <span className="w-8 h-[1px] bg-brand-gold" />
+            <p className="text-xs tracking-[0.25em] uppercase font-semibold text-brand-gold-dark">PRIVATE VIEWING</p>
+            <span className="w-8 h-[1px] bg-brand-gold" />
           </div>
+          <h2 id="private-viewing-heading" className="text-3xl sm:text-4xl font-serif text-brand-charcoal font-normal">
+            See the fabrics in your own hands.
+          </h2>
+          <p className="text-sm sm:text-base text-brand-charcoal/75 leading-relaxed font-light">
+            Book a private viewing at our Sector-57 showroom in Noida, and our team will bring out the Looks and fabrics you are considering.
+          </p>
+          <button
+            type="button"
+            onClick={() => openEnquiry({ item: "Private Viewing", type: "General" })}
+            className="px-8 py-3.5 bg-brand-charcoal text-brand-ivory text-xs uppercase tracking-[0.2em] font-semibold rounded-sm hover:bg-brand-gold-dark transition-colors shadow-sm"
+          >
+            Book a Private Viewing
+          </button>
         </div>
       </section>
 
