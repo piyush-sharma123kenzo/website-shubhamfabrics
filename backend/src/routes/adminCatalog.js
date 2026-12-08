@@ -19,7 +19,7 @@ function uploadImages(field) {
   return (req, res, next) =>
     handler(req, res, (error) => {
       if (!error) return next();
-      if (error.code === "LIMIT_FILE_SIZE") return next(new AppError(400, "Each image must be 25 MB or smaller."));
+      if (error.code === "LIMIT_FILE_SIZE") return next(new AppError(400, `Image size must not exceed ${looks.MAX_UPLOAD_LABEL}.`));
       if (error.code === "LIMIT_FILE_COUNT" || error.code === "LIMIT_UNEXPECTED_FILE") {
         return next(new AppError(400, `Upload at most ${looks.MAX_FILES_PER_UPLOAD} images at a time.`));
       }

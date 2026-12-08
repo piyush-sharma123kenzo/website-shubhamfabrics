@@ -127,16 +127,82 @@ test("a batch with one invalid file saves nothing", async () => {
     { name: "notes.txt", buffer: Buffer.from("not an image"), type: "text/plain" },
   ]);
   assert.equal(res.status, 400);
-  assert.match(res.json.message, /not a JPG, PNG or WebP/);
+  assert.match(res.json.message, /notes\.txt: This image format is not supported\./);
   assert.equal(await prisma.lookImage.count({ where: { lookId: look.id } }), 0);
 });
 
-test("images smaller than 800 pixels are rejected", async () => {
+test("images of any small or unusual dimensions are accepted and never enlarged", async () => {
   const look = await lookBySlug("look-3");
-  const tiny = await makeJpeg(400, 400);
-  const res = await upload(look.id, [{ name: "tiny.jpg", buffer: tiny, type: "image/jpeg" }]);
+  const sizes = [[100, 100], [300, 200], [500, 500], [600, 400], [1920, 1080], [1, 1]];
+  const files = [];
+  for (const [w, h] of sizes) files.push({ name: `${w}x${h}.jpg`, buffer: await makeJpeg(w, h), type: "image/jpeg" });
+  const res = await upload(look.id, files);
+  assert.equal(res.status, 201, res.json.message);
+  const stored = await prisma.lookImage.findMany({ where: { lookId: look.id }, orderBy: { displayOrder: "asc" } });
+  // Small images keep their size; only the 1920 x 1080 image is scaled down to fit the 1800 pixel web limit.
+  assert.deepEqual(stored.slice(0, 4).map((i) => [i.width, i.height]), [[100, 100], [300, 200], [500, 500], [600, 400]]);
+  assert.equal(stored[4].width, 1800);
+  assert.deepEqual([stored[5].width, stored[5].height], [1, 1]);
+});
+
+test("GIF, AVIF and BMP uploads are accepted and stored as WebP", async () => {
+  const look = await lookBySlug("look-4");
+  const png = await sharp({ create: { width: 300, height: 200, channels: 3, background: { r: 10, g: 200, b: 30 } } }).png().toBuffer();
+  const gif = await sharp(png).gif().toBuffer();
+  const avif = await sharp(png).avif().toBuffer();
+  // Uncompressed 24-bit BMP, 4x2 pixels, bottom-up with 4-byte padded rows (rows are 12 bytes, already aligned).
+  const bmp = Buffer.alloc(54 + 12 * 2);
+  bmp.write("BM", 0, "latin1");
+  bmp.writeUInt32LE(bmp.length, 2);
+  bmp.writeUInt32LE(54, 10);
+  bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(4, 18);
+  bmp.writeInt32LE(2, 22);
+  bmp.writeUInt16LE(1, 26);
+  bmp.writeUInt16LE(24, 28);
+  const res = await upload(look.id, [
+    { name: "a.gif", buffer: gif, type: "image/gif" },
+    { name: "b.avif", buffer: avif, type: "image/avif" },
+    { name: "c.bmp", buffer: bmp, type: "image/bmp" },
+  ]);
+  assert.equal(res.status, 201, res.json.message);
+  assert.equal(res.json.images.length, 3);
+  const stored = await prisma.lookImage.findMany({ where: { lookId: look.id } });
+  assert.ok(stored.every((i) => i.mimeType === "image/webp"));
+});
+
+test("a file that is not really an image is rejected, whatever its name or declared type says", async () => {
+  const look = await lookBySlug("look-5");
+  const fake = Buffer.from("this is text, not a picture");
+  const res = await upload(look.id, [{ name: "photo.jpg", buffer: fake, type: "image/jpeg" }]);
   assert.equal(res.status, 400);
-  assert.match(res.json.message, /at least 800 pixels/);
+  assert.match(res.json.message, /photo\.jpg: This image format is not supported\./);
+  const truncated = (await makeJpeg(800, 800)).subarray(0, 300);
+  const broken = await upload(look.id, [{ name: "broken.jpg", buffer: truncated, type: "image/jpeg" }]);
+  assert.equal(broken.status, 400);
+  assert.match(broken.json.message, /broken\.jpg: Unable to process this image\. Please upload a valid image\./);
+  assert.equal(await prisma.lookImage.count({ where: { lookId: look.id } }), 0);
+});
+
+test("a file over 30 MB is rejected with a clear message", async () => {
+  const look = await lookBySlug("look-6");
+  const oversize = Buffer.concat([await makeJpeg(800, 800), Buffer.alloc(30 * 1024 * 1024 + 1)]);
+  const res = await upload(look.id, [{ name: "huge.jpg", buffer: oversize, type: "image/jpeg" }]);
+  assert.equal(res.status, 400);
+  assert.match(res.json.message, /Image size must not exceed 30 MB\./);
+});
+
+test("every invalid file in a batch is named, and valid files are not saved", async () => {
+  const look = await lookBySlug("look-7");
+  const res = await upload(look.id, [
+    { name: "good.jpg", buffer: await makeJpeg(100, 100), type: "image/jpeg" },
+    { name: "one.txt", buffer: Buffer.from("nope"), type: "text/plain" },
+    { name: "two.jpg", buffer: Buffer.from("still nope"), type: "image/jpeg" },
+  ]);
+  assert.equal(res.status, 400);
+  assert.match(res.json.message, /one\.txt: This image format is not supported\./);
+  assert.match(res.json.message, /two\.jpg: Unable to process this image/);
+  assert.equal(await prisma.lookImage.count({ where: { lookId: look.id } }), 0);
 });
 
 test("public pages show only published Looks, with only their own images", async () => {

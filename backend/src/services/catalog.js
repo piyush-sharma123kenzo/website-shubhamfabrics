@@ -1,7 +1,7 @@
 import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
 import { logActivity } from "../lib/activity.js";
-import { processUpload } from "./looks.js";
+import { processUploads } from "./looks.js";
 
 // Catalogue: categories, collections, fabrics and products. Everything the public website shows
 // comes from these tables. Product images are stored in PostgreSQL, like Look images.
@@ -338,8 +338,7 @@ export async function addProductImages(productId, files, admin, ipAddress) {
   const product = await prisma.product.findUnique({ where: { id: productId }, select: { id: true, name: true } });
   if (!product) throw new AppError(404, "Product not found.");
 
-  const processed = [];
-  for (const file of files) processed.push(await processUpload(file));
+  const processed = await processUploads(files);
 
   const created = await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "Product" WHERE id = ${productId} FOR UPDATE`;

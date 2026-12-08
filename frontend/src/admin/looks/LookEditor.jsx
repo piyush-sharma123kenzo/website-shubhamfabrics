@@ -4,9 +4,7 @@ import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, Trash2 } from "lucide-reac
 import { adminRequest } from "../api";
 import { AlertBox, authInputClass, authLabelClass } from "../AuthShell";
 import { AuthedImage } from "./AuthedImage";
-import { formatBytes, uploadWithProgress } from "./lookApi";
-
-const ACCEPT = "image/jpeg,image/png,image/webp";
+import { formatBytes, IMAGE_ACCEPT, IMAGE_FORMATS_LABEL, IMAGE_MAX_LABEL, tagImageFiles, uploadWithProgress } from "./lookApi";
 
 export default function LookEditor() {
   const { id } = useParams();
@@ -40,7 +38,7 @@ export default function LookEditor() {
   }, [load]);
 
   // Revoke preview URLs when the selection changes or the page closes.
-  useEffect(() => () => files.forEach((f) => URL.revokeObjectURL(f.previewUrl)), [files]);
+  useEffect(() => () => files.forEach((f) => f.previewUrl && URL.revokeObjectURL(f.previewUrl)), [files]);
 
   async function run(task, successMessage) {
     setBusy(true);
@@ -82,27 +80,34 @@ export default function LookEditor() {
   }
 
   function chooseFiles(event) {
-    const picked = Array.from(event.target.files || []).map((file) => ({
-      file,
-      previewUrl: URL.createObjectURL(file),
-    }));
-    setFiles(picked);
+    setFiles(tagImageFiles(Array.from(event.target.files || [])));
     setNotice("");
     setError("");
   }
 
+  function removeFile(index) {
+    setFiles((current) => {
+      const item = current[index];
+      if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      return current.filter((_, i) => i !== index);
+    });
+  }
+
+  // Only files that passed the rules above are sent. Rejected files stay listed with their reason, so they are never
+  // silently dropped. If the upload fails, the selection is kept, so the same button can be used to retry.
   async function uploadSelected() {
-    if (files.length === 0) return;
+    const valid = files.filter((item) => !item.error);
+    if (valid.length === 0) return;
     setBusy(true);
     setError("");
     setNotice("");
     setProgress(0);
     try {
       const form = new FormData();
-      files.forEach((item) => form.append("images", item.file, item.file.name));
+      valid.forEach((item) => form.append("images", item.file, item.file.name));
       const data = await uploadWithProgress(`/api/admin/looks/${id}/images`, form, { onProgress: setProgress });
-      files.forEach((item) => URL.revokeObjectURL(item.previewUrl));
-      setFiles([]);
+      valid.forEach((item) => URL.revokeObjectURL(item.previewUrl));
+      setFiles((current) => current.filter((item) => item.error));
       setNotice(`${data.images.length} image(s) saved to Look ${look.lookNumber}.`);
       await load();
     } catch (err) {
@@ -215,22 +220,31 @@ export default function LookEditor() {
 
       <section className="bg-white border border-brand-sand rounded-sm p-6 space-y-4">
         <h2 className="font-serif text-xl text-brand-charcoal">Upload images</h2>
-        <p className="text-xs text-brand-charcoal/60">JPG, PNG or WebP. At least 800 pixels on each side, up to 25 MB each, up to 30 at a time. Nothing is saved unless every file passes.</p>
-        <input type="file" multiple accept={ACCEPT} onChange={chooseFiles} disabled={busy} className="text-sm" aria-label="Choose images for this Look" />
+        <p className="text-xs text-brand-charcoal/60">
+          <strong>Supported formats:</strong> {IMAGE_FORMATS_LABEL}. <strong>Maximum file size:</strong> {IMAGE_MAX_LABEL} per image. <strong>Image dimensions:</strong> no minimum. Up to 30 images at a time. Each image is checked separately; files that fail are listed with the reason.
+        </p>
+        <input type="file" multiple accept={IMAGE_ACCEPT} onChange={chooseFiles} disabled={busy} className="text-sm" aria-label="Choose images for this Look" />
         {files.length > 0 && (
           <>
             <ul className="grid grid-cols-3 sm:grid-cols-5 gap-3">
-              {files.map((item) => (
-                <li key={item.previewUrl} className="text-[10px] text-brand-charcoal/70">
-                  <img src={item.previewUrl} alt="" className="w-full aspect-[4/5] object-cover rounded-sm border border-brand-sand" />
+              {files.map((item, index) => (
+                <li key={`${item.file.name}-${index}`} className="text-[10px] text-brand-charcoal/70">
+                  {item.previewUrl ? (
+                    <img src={item.previewUrl} alt="" className="w-full aspect-[4/5] object-cover rounded-sm border border-brand-sand" />
+                  ) : (
+                    <div className="w-full aspect-[4/5] rounded-sm border border-red-200 bg-red-50 flex items-center justify-center p-2 text-center text-red-800">{item.error}</div>
+                  )}
                   <span className="block truncate mt-1">{item.file.name}</span>
                   <span>{formatBytes(item.file.size)}</span>
+                  {item.error && (
+                    <button type="button" onClick={() => removeFile(index)} disabled={busy} className="block mt-1 text-red-800 underline">Remove</button>
+                  )}
                 </li>
               ))}
             </ul>
             <div className="flex items-center gap-4">
-              <button type="button" onClick={uploadSelected} disabled={busy} className="px-6 py-3 bg-brand-charcoal text-brand-ivory text-xs uppercase tracking-[0.2em] font-semibold rounded-sm disabled:opacity-60">
-                Upload {files.length} image{files.length === 1 ? "" : "s"}
+              <button type="button" onClick={uploadSelected} disabled={busy || files.every((item) => item.error)} className="px-6 py-3 bg-brand-charcoal text-brand-ivory text-xs uppercase tracking-[0.2em] font-semibold rounded-sm disabled:opacity-60">
+                Upload {files.filter((item) => !item.error).length} image{files.filter((item) => !item.error).length === 1 ? "" : "s"}
               </button>
               {progress !== null && (
                 <div className="flex-1 max-w-sm" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
@@ -267,7 +281,7 @@ export default function LookEditor() {
                 <button type="button" disabled={busy || index === look.images.length - 1} onClick={() => moveImage(index, 1)} className="px-2 py-1 border border-brand-sand rounded-sm disabled:opacity-30" aria-label="Move image later"><ArrowDown className="inline w-3 h-3" /></button>
                 <label className="px-2 py-1 border border-brand-sand rounded-sm hover:bg-brand-cream cursor-pointer">
                   Replace
-                  <input type="file" accept={ACCEPT} className="sr-only" disabled={busy} onChange={(e) => replaceImage(image.id, e)} />
+                  <input type="file" accept={IMAGE_ACCEPT} className="sr-only" disabled={busy} onChange={(e) => replaceImage(image.id, e)} />
                 </label>
                 <button type="button" disabled={busy} onClick={() => deleteImage(image.id)} className="px-2 py-1 border border-red-200 text-red-800 rounded-sm hover:bg-red-50">Delete</button>
               </div>

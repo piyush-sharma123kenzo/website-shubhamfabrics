@@ -2,15 +2,17 @@ import sharp from "sharp";
 import { AppError } from "../lib/errors.js";
 import { prisma } from "../lib/prisma.js";
 import { logActivity } from "../lib/activity.js";
+import { decodeBmp, isBmp } from "../lib/bmp.js";
 
 // Looks are curated photo collections. Image bytes live in PostgreSQL. Every image row belongs to one Look.
 
 export const LOOK_COUNT = 21; // number of Look slots created by the seed script
 const MAX_LOOK_NUMBER = 9999; // admins can add Looks beyond the seeded slots
-export const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"];
-export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // original camera files can be ~20 MB
+export const MAX_UPLOAD_BYTES = 30 * 1024 * 1024; // per image; the only size limit for Look and product images
+export const MAX_UPLOAD_LABEL = "30 MB";
 export const MAX_FILES_PER_UPLOAD = 30;
-const MIN_DIMENSION = 800;
+// Safety ceiling against decompression bombs only. It is not a minimum or a maximum size for the picture.
+const MAX_INPUT_PIXELS = 268_402_689;
 const FULL_MAX_EDGE = 1800;
 const THUMB_MAX_EDGE = 720;
 
@@ -268,39 +270,110 @@ function assertIdList(value, max) {
   return ids;
 }
 
-// Validates and converts one uploaded file. Throws before anything is written.
-export async function processUpload(file) {
-  if (!file || !file.buffer) throw new AppError(400, "One of the files could not be read.");
-  if (!ALLOWED_MIME.includes(file.mimetype)) {
-    throw new AppError(400, `"${file.originalname}" is not a JPG, PNG or WebP image.`);
+const FILE_ERRORS = {
+  tooLarge: `Image size must not exceed ${MAX_UPLOAD_LABEL}.`,
+  unsupported: "This image format is not supported.",
+  corrupt: "Unable to process this image. Please upload a valid image.",
+};
+
+// Signature check on the first bytes. The filename and the browser's Content-Type are never trusted on their own.
+function sniffFormat(buffer) {
+  const ascii = (start, end) => buffer.subarray(start, end).toString("latin1");
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return "jpeg";
+  if (buffer.length >= 8 && buffer[0] === 0x89 && ascii(1, 4) === "PNG") return "png";
+  if (buffer.length >= 6 && (ascii(0, 6) === "GIF87a" || ascii(0, 6) === "GIF89a")) return "gif";
+  if (buffer.length >= 12 && ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "webp";
+  if (buffer.length >= 12 && ascii(4, 8) === "ftyp" && /^(avif|avis)$/.test(ascii(8, 12))) return "avif";
+  if (isBmp(buffer)) return "bmp";
+  return null;
+}
+
+// Decodes the file far enough to know its size and pixels. Returns { format, meta } or { error }.
+async function readImage(buffer) {
+  const format = sniffFormat(buffer);
+  if (!format) return { error: FILE_ERRORS.unsupported };
+
+  if (format === "bmp") {
+    let bmp;
+    try {
+      bmp = decodeBmp(buffer);
+    } catch {
+      return { error: FILE_ERRORS.corrupt };
+    }
+    if (!bmp) return { error: FILE_ERRORS.unsupported };
+    return { format, raw: bmp, meta: { width: bmp.width, height: bmp.height } };
   }
-  if (file.size > MAX_UPLOAD_BYTES) {
-    throw new AppError(400, `"${file.originalname}" is larger than 25 MB.`);
-  }
+
   let meta;
   try {
-    meta = await sharp(file.buffer, { limitInputPixels: 80_000_000 }).metadata();
+    meta = await sharp(buffer, { limitInputPixels: MAX_INPUT_PIXELS }).metadata();
   } catch {
-    throw new AppError(400, `"${file.originalname}" could not be read as an image.`);
+    return { error: FILE_ERRORS.corrupt };
   }
-  if (!meta.width || !meta.height) throw new AppError(400, `"${file.originalname}" has no readable dimensions.`);
-  if (meta.width < MIN_DIMENSION || meta.height < MIN_DIMENSION) {
-    throw new AppError(400, `"${file.originalname}" must be at least ${MIN_DIMENSION} pixels on each side.`);
+  // Pixel data is checked with the real format, so a file that claims one type but holds another is rejected.
+  const realFormat = meta.format === "heif" && meta.compression === "av1" ? "avif" : meta.format;
+  if (realFormat !== format || !meta.width || !meta.height) return { error: FILE_ERRORS.corrupt };
+  return { format, meta };
+}
+
+// Validates and converts several files. Every file is checked; if any fail, nothing is written and
+// the error names each failing file. Dimensions are never checked: any size is accepted, and small
+// images are never enlarged.
+export async function processUploads(files) {
+  const processed = [];
+  const failures = [];
+  for (const file of files) {
+    const name = String(file?.originalname || "image").slice(0, 200);
+    try {
+      processed.push(await processOne(file));
+    } catch (error) {
+      if (!(error instanceof FileRejected)) throw error;
+      failures.push(`${name}: ${error.message}`);
+    }
+  }
+  if (failures.length > 0) throw new AppError(400, failures.join(" "));
+  return processed;
+}
+
+export async function processUpload(file) {
+  const [processed] = await processUploads([file]);
+  return processed;
+}
+
+class FileRejected extends Error {}
+
+async function processOne(file) {
+  if (!file || !file.buffer) throw new FileRejected("The file could not be read. Please try again.");
+  if (file.size > MAX_UPLOAD_BYTES || file.buffer.length > MAX_UPLOAD_BYTES) throw new FileRejected(FILE_ERRORS.tooLarge);
+  // A declared type that is clearly not an image is rejected up front. Empty or application/octet-stream is allowed,
+  // because some systems send those for AVIF or BMP; the bytes decide in that case.
+  if (file.mimetype && !file.mimetype.startsWith("image/") && file.mimetype !== "application/octet-stream") {
+    throw new FileRejected(FILE_ERRORS.unsupported);
   }
 
-  const pipeline = () => sharp(file.buffer, { limitInputPixels: 80_000_000 }).rotate();
-  const full = await pipeline().resize({ width: FULL_MAX_EDGE, height: FULL_MAX_EDGE, fit: "inside", withoutEnlargement: true }).webp({ quality: 84 }).toBuffer({ resolveWithObject: true });
-  const thumb = await pipeline().resize({ width: THUMB_MAX_EDGE, height: THUMB_MAX_EDGE, fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+  const image = await readImage(file.buffer);
+  if (image.error) throw new FileRejected(image.error);
 
-  return {
-    imageName: String(file.originalname || "image").slice(0, 200),
-    mimeType: "image/webp",
-    fileSize: full.data.length,
-    width: full.info.width,
-    height: full.info.height,
-    imageData: full.data,
-    thumbData: thumb,
-  };
+  try {
+    // Decoding runs again on the real pixels, so a truncated file fails here and is reported as corrupt.
+    const source = () => (image.raw
+      ? sharp(image.raw.data, { raw: { width: image.raw.width, height: image.raw.height, channels: image.raw.channels } })
+      : sharp(file.buffer, { limitInputPixels: MAX_INPUT_PIXELS })).rotate();
+    const full = await source().resize({ width: FULL_MAX_EDGE, height: FULL_MAX_EDGE, fit: "inside", withoutEnlargement: true }).webp({ quality: 84 }).toBuffer({ resolveWithObject: true });
+    const thumb = await source().resize({ width: THUMB_MAX_EDGE, height: THUMB_MAX_EDGE, fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+
+    return {
+      imageName: String(file.originalname || "image").slice(0, 200),
+      mimeType: "image/webp",
+      fileSize: full.data.length,
+      width: full.info.width,
+      height: full.info.height,
+      imageData: full.data,
+      thumbData: thumb,
+    };
+  } catch {
+    throw new FileRejected(FILE_ERRORS.corrupt);
+  }
 }
 
 // Adds images to a Look in one transaction. Either every file is saved or none is.
@@ -310,8 +383,7 @@ export async function addImages(lookId, files, admin, ipAddress) {
   const look = await prisma.look.findUnique({ where: { id: lookId }, select: { id: true, title: true } });
   if (!look) throw new AppError(404, "Look not found.");
 
-  const processed = [];
-  for (const file of files) processed.push(await processUpload(file));
+  const processed = await processUploads(files);
 
   const created = await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "Look" WHERE id = ${lookId} FOR UPDATE`;

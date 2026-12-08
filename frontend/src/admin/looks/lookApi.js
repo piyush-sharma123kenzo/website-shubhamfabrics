@@ -47,3 +47,25 @@ export function formatBytes(bytes) {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+// Image upload rules shared by the Look and product editors. The server enforces the same limits.
+export const IMAGE_MAX_BYTES = 30 * 1024 * 1024;
+export const IMAGE_MAX_LABEL = "30 MB";
+export const IMAGE_FORMATS_LABEL = "JPG, JPEG, PNG, WEBP, GIF, AVIF, BMP";
+export const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.avif,.bmp";
+
+// Returns an error message for a file that can be rejected before uploading, or null. There is no
+// dimension rule: any width and height is accepted. The server still checks the real file contents.
+export function checkImageFile(file) {
+  if (file.size > IMAGE_MAX_BYTES) return `Image size must not exceed ${IMAGE_MAX_LABEL}.`;
+  if (file.type && !file.type.startsWith("image/")) return "This image format is not supported.";
+  return null;
+}
+
+// Splits picked files into ones to upload and ones rejected here, each rejected file with its reason.
+export function tagImageFiles(fileList) {
+  return fileList.map((file) => {
+    const error = checkImageFile(file);
+    return { file, error, previewUrl: error ? null : URL.createObjectURL(file) };
+  });
+}
