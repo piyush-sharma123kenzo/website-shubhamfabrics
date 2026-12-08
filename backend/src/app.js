@@ -10,6 +10,8 @@ import adminLooksRouter from "./routes/adminLooks.js";
 import catalogRouter from "./routes/catalog.js";
 import adminCatalogRouter from "./routes/adminCatalog.js";
 import mediaRouter from "./routes/media.js";
+import cmsRouter from "./routes/cms.js";
+import adminCmsRouter from "./routes/adminCms.js";
 import { adminApiLimiter } from "./middleware/rateLimit.js";
 import { AppError } from "./lib/errors.js";
 import { prisma } from "./lib/prisma.js";
@@ -64,6 +66,8 @@ export function createApp() {
   app.use("/api/catalog", catalogRouter);
   app.use("/api/media", mediaRouter);
   app.use("/api/admin/catalog", adminApiLimiter, adminCatalogRouter);
+  app.use("/api/cms", cmsRouter);
+  app.use("/api/admin", adminApiLimiter, adminCmsRouter);
 
   app.use((_req, res) => {
     res.status(404).json({ success: false, message: "Not found." });

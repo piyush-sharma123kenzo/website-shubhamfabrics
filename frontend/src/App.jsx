@@ -15,6 +15,9 @@ import ProductsManagement from "./admin/catalog/ProductsManagement";
 import ProductEditor from "./admin/catalog/ProductEditor";
 import TaxonomyManagement from "./admin/catalog/TaxonomyManagement";
 import MediaLibrary from "./admin/media/MediaLibrary";
+import HomepageManagement from "./admin/cms/HomepageManagement";
+import BannerManagement from "./admin/cms/BannerManagement";
+import FestivalManagement from "./admin/cms/FestivalManagement";
 import ModulePlaceholder from "./admin/pages/ModulePlaceholder";
 import { ADMIN_NAV } from "./admin/adminNav";
 import Header from "./components/layout/Header";
@@ -85,6 +88,9 @@ function AdminSite() {
         <Route path="collections" element={<TaxonomyManagement kind="collections" />} />
         <Route path="fabrics" element={<TaxonomyManagement kind="fabrics" />} />
         <Route path="media" element={<MediaLibrary />} />
+        <Route path="homepage" element={<HomepageManagement />} />
+        <Route path="banners" element={<BannerManagement />} />
+        <Route path="festivals" element={<FestivalManagement />} />
         {ADMIN_NAV.filter((item) => item.stage).map((item) => (
           <Route
             key={item.path}

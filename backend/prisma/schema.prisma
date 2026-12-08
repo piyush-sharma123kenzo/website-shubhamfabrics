@@ -170,6 +170,11 @@ model MediaAsset {
   updatedAt    DateTime      @updatedAt
   deletedAt    DateTime?
 
+  banners          Banner[]          @relation("BannerBackground")
+  festivals        Festival[]        @relation("FestivalBackground")
+  homepageSections HomepageSection[] @relation("HomepageSectionImage")
+  homepageItems    HomepageItem[]    @relation("HomepageItemImage")
+
   @@index([category, createdAt])
   @@index([deletedAt])
 }
@@ -309,4 +314,147 @@ model ProductImage {
   updatedAt    DateTime @updatedAt
 
   @@index([productId, displayOrder])
+}
+
+// ---------- Phase 2: homepage, banners and festival greetings ----------
+// Visibility is computed from status and the start and end dates (stored in UTC). No background job is needed.
+
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum BannerCategory {
+  HOMEPAGE_HERO
+  FESTIVAL
+  PROMOTIONAL
+  COLLECTION
+  NEW_ARRIVAL
+  SPECIAL_OCCASION
+}
+
+enum BannerAlignment {
+  LEFT
+  CENTER
+  RIGHT
+}
+
+enum BannerPosition {
+  TOP
+  CENTER
+  BOTTOM
+}
+
+enum BannerGradient {
+  NONE
+  BOTTOM
+  LEFT
+}
+
+model Banner {
+  id                String          @id @default(cuid())
+  internalName      String
+  category          BannerCategory  @default(PROMOTIONAL)
+  status            PublishStatus   @default(DRAFT)
+  eyebrow           String?
+  heading           String
+  subheading        String?
+  message           String?
+  ctaLabel          String?
+  ctaUrl            String?
+  backgroundMediaId String?
+  backgroundMedia   MediaAsset?     @relation("BannerBackground", fields: [backgroundMediaId], references: [id], onDelete: Restrict)
+  textColor         String          @default("#FFFFFF")
+  backgroundColor   String          @default("#1A1A1A")
+  headingSize       Int             @default(48)
+  subheadingSize    Int             @default(18)
+  fontWeight        Int             @default(600)
+  alignment         BannerAlignment @default(CENTER)
+  verticalPosition  BannerPosition  @default(CENTER)
+  overlayColor      String          @default("#000000")
+  overlayOpacity    Int             @default(35)
+  gradient          BannerGradient  @default(NONE)
+  heightDesktop     Int             @default(520)
+  heightMobile      Int             @default(420)
+  priority          Int             @default(0)
+  startsAt          DateTime?
+  endsAt            DateTime?
+  publishedAt       DateTime?
+  createdById       String?
+  updatedById       String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@index([status, priority])
+  @@index([category])
+}
+
+model Festival {
+  id                String        @id @default(cuid())
+  name              String
+  headline          String
+  subheading        String?
+  greeting          String?
+  ctaLabel          String?
+  ctaUrl            String?
+  status            PublishStatus @default(DRAFT)
+  backgroundMediaId String?
+  backgroundMedia   MediaAsset?   @relation("FestivalBackground", fields: [backgroundMediaId], references: [id], onDelete: Restrict)
+  textColor         String        @default("#FFFFFF")
+  backgroundColor   String        @default("#1A1A1A")
+  overlayOpacity    Int           @default(35)
+  startsAt          DateTime
+  endsAt            DateTime
+  priority          Int           @default(0)
+  createdById       String?
+  updatedById       String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([status, startsAt, endsAt])
+}
+
+enum HomepageSectionKey {
+  ABOUT
+  WORKSHOP
+  TRENDING
+  PRIVATE_VIEWING
+  VALUES
+  SHOWROOM
+}
+
+model HomepageSection {
+  id           String             @id @default(cuid())
+  key          HomepageSectionKey @unique
+  enabled      Boolean            @default(true)
+  displayOrder Int                @default(0)
+  eyebrow      String?
+  heading      String?
+  body         String?
+  ctaLabel     String?
+  ctaUrl       String?
+  mediaId      String?
+  media        MediaAsset?        @relation("HomepageSectionImage", fields: [mediaId], references: [id], onDelete: Restrict)
+  updatedById  String?
+  updatedAt    DateTime           @updatedAt
+  items        HomepageItem[]
+}
+
+model HomepageItem {
+  id           String          @id @default(cuid())
+  sectionId    String
+  section      HomepageSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  enabled      Boolean         @default(true)
+  displayOrder Int             @default(0)
+  label        String?
+  title        String?
+  caption      String?
+  imagePath    String?
+  mediaId      String?
+  media        MediaAsset?     @relation("HomepageItemImage", fields: [mediaId], references: [id], onDelete: Restrict)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([sectionId, displayOrder])
 }
