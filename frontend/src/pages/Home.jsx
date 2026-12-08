@@ -26,7 +26,9 @@ export default function Home() {
   const coordEdit = products.filter((product) =>
     ["co-ord-02", "co-ord-03"].includes(product.id),
   );
-  const jadeCoverSrc = useLookCover("look-2");
+  // The cover comes from the Look linked to this product, so no Look slug is hardcoded here.
+  const jadeProduct = products.find((product) => product.id === "co-ord-03");
+  const jadeCoverSrc = useLookCover(jadeProduct?.lookSlug);
 
   return (
     <>
@@ -57,7 +59,7 @@ export default function Home() {
                 {jadeCoverSrc && (
                   <img
                     src={jadeCoverSrc}
-                    alt="Jade Green Sequin Embroidered Co-ord Set"
+                    alt={jadeProduct?.name ?? ""}
                     className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-1000"
                   />
                 )}

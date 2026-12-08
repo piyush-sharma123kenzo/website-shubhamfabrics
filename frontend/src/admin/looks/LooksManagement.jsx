@@ -56,7 +56,7 @@ export default function LooksManagement() {
         method: "POST",
         body: { lookNumber: Number(newNumber), title: newTitle },
       });
-      setNotice(`Look ${data.look.lookNumber} created. Add its images to publish it.`);
+      setNotice(`Look ${data.look.lookNumber} was saved as a draft. It stays hidden from the website until you add images and click Publish.`);
       setNewNumber("");
       setNewTitle("");
       await load();
@@ -152,7 +152,7 @@ export default function LooksManagement() {
 
       <form onSubmit={createLook} className="mt-10 bg-white border border-brand-sand rounded-sm p-6 grid grid-cols-1 md:grid-cols-[140px_1fr_auto] gap-4 items-end">
         <div>
-          <label htmlFor="new-look-number" className={authLabelClass}>Look number (1–20)</label>
+          <label htmlFor="new-look-number" className={authLabelClass}>Look number</label>
           <input id="new-look-number" type="number" min="1" value={newNumber} onChange={(e) => setNewNumber(e.target.value)} className={authInputClass} required />
         </div>
         <div>
