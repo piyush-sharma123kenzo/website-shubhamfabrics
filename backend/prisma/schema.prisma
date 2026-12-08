@@ -138,30 +138,40 @@ model EnquiryNote {
   @@index([enquiryId])
 }
 
-enum MediaFolder {
-  HOMEPAGE
-  ABOUT
-  PRODUCTS
+// Media Library: images stored in PostgreSQL (BYTEA), like Looks. The original upload is not kept; a
+// WEBP full-size copy and a thumbnail are stored. sha256 of the uploaded file prevents duplicate storage.
+enum MediaCategory {
+  GENERAL
+  BACKGROUND
+  PRODUCT
+  COLLECTION
+  FESTIVAL
+  PROMOTIONAL
   GALLERY
-  MANUFACTURING
-  OTHER
 }
 
 model MediaAsset {
-  id           String      @id @default(cuid())
-  publicId     String      @unique
-  secureUrl    String
-  folder       MediaFolder
-  format       String
-  bytes        Int
-  width        Int?
-  height       Int?
+  id           String        @id @default(cuid())
+  imageName    String
+  title        String?
+  description  String?
   altText      String?
+  category     MediaCategory @default(GENERAL)
+  mimeType     String
+  fileSize     Int
+  width        Int
+  height       Int
+  sha256       String        @unique
+  imageData    Bytes
+  thumbData    Bytes
+  version      Int           @default(1)
   uploadedById String?
-  createdAt    DateTime    @default(now())
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
   deletedAt    DateTime?
 
-  @@index([folder])
+  @@index([category, createdAt])
+  @@index([deletedAt])
 }
 
 // Looks: curated photo collections. Image bytes are stored in PostgreSQL (BYTEA via Bytes).

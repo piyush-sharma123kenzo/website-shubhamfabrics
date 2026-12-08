@@ -10,7 +10,7 @@ export const ADMIN_NAV = [
   { label: "Festival & Wishes", path: "/admin/festivals", stage: 6 },
   { label: "Homepage Management", path: "/admin/homepage", stage: 6 },
   { label: "Banner Management", path: "/admin/banners", stage: 6 },
-  { label: "Media Library", path: "/admin/media", stage: 4 },
+  { label: "Media Library", path: "/admin/media", stage: null },
   { label: "Customer Enquiries", path: "/admin/enquiries", stage: 7 },
   { label: "Website Content", path: "/admin/content", stage: 7 },
   { label: "Admin Users & Roles", path: "/admin/users", stage: 8 },

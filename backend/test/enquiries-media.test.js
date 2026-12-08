@@ -25,7 +25,6 @@ const { prisma } = await import("../src/lib/prisma.js");
 const { ensureRoles } = await import("../src/services/auth.js");
 const { hashPassword } = await import("../src/lib/security.js");
 const { ROLES } = await import("../src/lib/roles.js");
-const media = await import("../src/services/media.js");
 
 let server;
 let resendRequests = [];
@@ -89,40 +88,6 @@ after(async () => {
   await server?.close();
   await new Promise((r) => resend?.close(r));
   await prisma.$disconnect();
-});
-
-test("Cloudinary signature matches the documented SHA-1 rule", () => {
-  const params = { folder: "shubham/products", timestamp: 1700000000, allowed_formats: "jpg,png" };
-  const expected = crypto
-    .createHash("sha1")
-    .update("allowed_formats=jpg,png&folder=shubham/products&timestamp=1700000000test-secret")
-    .digest("hex");
-  assert.equal(media.signParams(params, "test-secret"), expected);
-});
-
-test("upload signature is issued only to allowed folders", async () => {
-  const ok = await call(server.url, "/api/admin/media/signature", { method: "POST", token: contentToken, body: { folder: "PRODUCTS" } });
-  assert.equal(ok.status, 200);
-  assert.equal(ok.json.upload.folder, "shubham/products");
-  assert.match(ok.json.upload.signature, /^[a-f0-9]{40}$/);
-  assert.equal(ok.json.upload.apiSecret, undefined, "the API secret must never be returned");
-
-  const bad = await call(server.url, "/api/admin/media/signature", { method: "POST", token: contentToken, body: { folder: "../../etc" } });
-  assert.equal(bad.status, 400);
-});
-
-test("media signature requires a signed-in admin", async () => {
-  const res = await call(server.url, "/api/admin/media/signature", { method: "POST", body: { folder: "PRODUCTS" } });
-  assert.equal(res.status, 401);
-});
-
-test("uploaded resources are validated before they are saved", () => {
-  const good = { public_id: "shubham/products/a1", format: "jpg", bytes: 1000, secure_url: "https://res.cloudinary.com/x.jpg" };
-  assert.doesNotThrow(() => media.validateResource(good, "PRODUCTS"));
-  assert.throws(() => media.validateResource({ ...good, public_id: "shubham/about/a1" }, "PRODUCTS"), /wrong folder/);
-  assert.throws(() => media.validateResource({ ...good, format: "pdf" }, "PRODUCTS"), /Only JPG/);
-  assert.throws(() => media.validateResource({ ...good, bytes: media.MAX_BYTES + 1 }, "PRODUCTS"), /10 MB/);
-  assert.throws(() => media.validateResource({ ...good, secure_url: "http://insecure" }, "PRODUCTS"), /Invalid image URL/);
 });
 
 test("enquiry is saved in the database and emailed through Resend", async () => {

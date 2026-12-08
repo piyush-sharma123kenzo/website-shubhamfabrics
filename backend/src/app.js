@@ -9,6 +9,7 @@ import looksRouter from "./routes/looks.js";
 import adminLooksRouter from "./routes/adminLooks.js";
 import catalogRouter from "./routes/catalog.js";
 import adminCatalogRouter from "./routes/adminCatalog.js";
+import mediaRouter from "./routes/media.js";
 import { adminApiLimiter } from "./middleware/rateLimit.js";
 import { AppError } from "./lib/errors.js";
 import { prisma } from "./lib/prisma.js";
@@ -61,6 +62,7 @@ export function createApp() {
   app.use("/api/looks", looksRouter);
   app.use("/api/admin/looks", adminApiLimiter, adminLooksRouter);
   app.use("/api/catalog", catalogRouter);
+  app.use("/api/media", mediaRouter);
   app.use("/api/admin/catalog", adminApiLimiter, adminCatalogRouter);
 
   app.use((_req, res) => {
@@ -71,7 +73,7 @@ export function createApp() {
   // eslint-disable-next-line no-unused-vars
   app.use((error, req, res, _next) => {
     if (error instanceof AppError) {
-      return res.status(error.status).json({ success: false, message: error.message });
+      return res.status(error.status).json({ success: false, message: error.message, ...(error.details ? { details: error.details } : {}) });
     }
     if (error?.type === "entity.parse.failed") {
       return res.status(400).json({ success: false, message: "Invalid request body." });

@@ -1,90 +1,87 @@
 import { Router } from "express";
+import multer from "multer";
 import { AppError } from "../lib/errors.js";
-import { prisma } from "../lib/prisma.js";
-import { logActivity } from "../lib/activity.js";
 import { ROLES } from "../lib/roles.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import * as media from "../services/media.js";
 
 const router = Router();
+// Website content managers and product managers can use the Media Library.
 const allowed = requireRole(ROLES.OWNER, ROLES.CONTENT, ROLES.PRODUCT);
 
-router.post("/media/signature", requireAuth, allowed, (req, res, next) => {
-  try {
-    res.json({ success: true, upload: media.createUploadSignature(req.body?.folder) });
-  } catch (error) {
-    next(error);
-  }
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: media.MAX_MEDIA_BYTES, files: media.MAX_MEDIA_FILES },
 });
 
-router.post("/media/assets", requireAuth, allowed, async (req, res, next) => {
-  try {
-    const publicId = String(req.body?.publicId || "");
-    const folderKey = String(req.body?.folder || "");
-    const altText = String(req.body?.altText || "").trim().slice(0, 300);
-    if (!publicId) throw new AppError(400, "publicId is required.");
-
-    const resource = await media.fetchResource(publicId);
-    media.validateResource(resource, folderKey);
-
-    const asset = await prisma.mediaAsset.create({
-      data: {
-        publicId: resource.public_id,
-        secureUrl: resource.secure_url,
-        folder: folderKey,
-        format: String(resource.format).toLowerCase(),
-        bytes: resource.bytes,
-        width: resource.width ?? null,
-        height: resource.height ?? null,
-        altText: altText || null,
-        uploadedById: req.admin.id,
-      },
+// Converts multer errors into the same clear messages used across the API.
+function uploadFiles(field, maxCount) {
+  const handler = maxCount === 1 ? upload.single(field) : upload.array(field, maxCount);
+  return (req, res, next) =>
+    handler(req, res, (error) => {
+      if (!error) return next();
+      if (error.code === "LIMIT_FILE_SIZE") return next(new AppError(400, "Each image must be 25 MB or smaller."));
+      if (error.code === "LIMIT_FILE_COUNT" || error.code === "LIMIT_UNEXPECTED_FILE") {
+        return next(new AppError(400, `Upload at most ${media.MAX_MEDIA_FILES} images at a time.`));
+      }
+      return next(new AppError(400, "The upload could not be read. Please try again."));
     });
-    await logActivity({ adminId: req.admin.id, action: "media.uploaded", module: "media", recordId: asset.id, ipAddress: req.ip || null });
-    res.status(201).json({ success: true, asset });
-  } catch (error) {
-    next(error);
-  }
-});
+}
 
-router.get("/media/assets", requireAuth, allowed, async (req, res, next) => {
-  try {
-    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
-    const pageSize = Math.min(100, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 40));
-    const where = { deletedAt: null };
-    if (req.query.folder && media.MEDIA_FOLDERS[req.query.folder]) where.folder = req.query.folder;
-    const [total, items] = await Promise.all([
-      prisma.mediaAsset.count({ where }),
-      prisma.mediaAsset.findMany({ where, skip: (page - 1) * pageSize, take: pageSize, orderBy: { createdAt: "desc" } }),
-    ]);
-    res.json({ success: true, page, pageSize, total, items });
-  } catch (error) {
-    next(error);
-  }
-});
+const ip = (req) => req.ip || null;
 
-router.patch("/media/assets/:id", requireAuth, allowed, async (req, res, next) => {
-  try {
-    const altText = String(req.body?.altText || "").trim().slice(0, 300);
-    const asset = await prisma.mediaAsset.update({ where: { id: req.params.id }, data: { altText: altText || null } });
-    res.json({ success: true, asset });
-  } catch (error) {
-    next(error);
-  }
-});
+function handle(fn) {
+  return (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+}
 
-router.delete("/media/assets/:id", requireAuth, allowed, async (req, res, next) => {
-  try {
-    const asset = await prisma.mediaAsset.findUnique({ where: { id: req.params.id } });
-    if (!asset || asset.deletedAt) throw new AppError(404, "Image not found.");
-    // Reference checks against published content are added with the content modules in later stages.
-    await media.destroyResource(asset.publicId);
-    await prisma.mediaAsset.update({ where: { id: asset.id }, data: { deletedAt: new Date() } });
-    await logActivity({ adminId: req.admin.id, action: "media.deleted", module: "media", recordId: asset.id, ipAddress: req.ip || null });
-    res.json({ success: true, message: "Image deleted." });
-  } catch (error) {
-    next(error);
-  }
-});
+// Only the /media paths; other admin modules are mounted on the same prefix.
+router.use("/media", requireAuth, allowed);
+
+router.get("/media/summary", handle(async (_req, res) => {
+  res.json({ success: true, summary: await media.mediaSummary() });
+}));
+
+router.get("/media/assets", handle(async (req, res) => {
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const pageSize = Math.min(100, Math.max(1, Number.parseInt(req.query.pageSize, 10) || 40));
+  const result = await media.listMedia({
+    page,
+    pageSize,
+    q: req.query.q,
+    category: req.query.category,
+    from: req.query.from,
+    to: req.query.to,
+    includeDeleted: req.query.deleted === "true",
+  });
+  res.json({ success: true, ...result });
+}));
+
+// Several files at once. Title, description, alt text and category apply to every file in the batch.
+router.post("/media/assets", uploadFiles("images", media.MAX_MEDIA_FILES), handle(async (req, res) => {
+  const result = await media.uploadMedia(req.files || [], req.body || {}, req.admin, ip(req));
+  res.status(201).json({ success: true, ...result });
+}));
+
+router.get("/media/assets/:id", handle(async (req, res) => {
+  res.json({ success: true, asset: await media.getMedia(req.params.id) });
+}));
+
+router.patch("/media/assets/:id", handle(async (req, res) => {
+  res.json({ success: true, asset: await media.updateMedia(req.params.id, req.body || {}, req.admin, ip(req)) });
+}));
+
+router.put("/media/assets/:id/replace", uploadFiles("image", 1), handle(async (req, res) => {
+  const file = req.file;
+  res.json({ success: true, asset: await media.replaceMedia(req.params.id, file, req.admin, ip(req)) });
+}));
+
+router.get("/media/assets/:id/usage", handle(async (req, res) => {
+  res.json({ success: true, uses: await media.mediaUsage(req.params.id) });
+}));
+
+router.delete("/media/assets/:id", handle(async (req, res) => {
+  await media.deleteMedia(req.params.id, req.admin, ip(req));
+  res.json({ success: true, message: "Image deleted." });
+}));
 
 export default router;

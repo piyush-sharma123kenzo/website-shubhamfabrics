@@ -1,97 +1,257 @@
 import crypto from "node:crypto";
+import sharp from "sharp";
 import { AppError } from "../lib/errors.js";
+import { prisma } from "../lib/prisma.js";
+import { logActivity } from "../lib/activity.js";
 
-// Cloudinary stores the image files. Only metadata and Cloudinary references are stored in PostgreSQL.
+// Media Library. Images are stored in PostgreSQL, so they survive restarts and redeploys.
+// Only JPG, PNG and WEBP are accepted, checked by their file signature and by decoding the image.
+// SVG and video are not accepted in this version.
 
-export const MEDIA_FOLDERS = {
-  HOMEPAGE: "shubham/homepage",
-  ABOUT: "shubham/about",
-  PRODUCTS: "shubham/products",
-  GALLERY: "shubham/gallery",
-  MANUFACTURING: "shubham/manufacturing",
-  OTHER: "shubham/other",
-};
+export const MEDIA_CATEGORIES = ["GENERAL", "BACKGROUND", "PRODUCT", "COLLECTION", "FESTIVAL", "PROMOTIONAL", "GALLERY"];
+export const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
+export const MAX_MEDIA_FILES = 30;
+const FULL_MAX_EDGE = 2400;
+const THUMB_MAX_EDGE = 640;
+const MAX_INPUT_PIXELS = 80_000_000;
 
-export const ALLOWED_FORMATS = ["jpg", "jpeg", "png", "webp", "avif"];
-export const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
-
-const API_BASE = (process.env.CLOUDINARY_API_BASE || "https://api.cloudinary.com").replace(/\/$/, "");
-
-export function cloudinaryConfigured() {
-  return Boolean(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
+// Modules that reference a media item (banners, homepage sections, festivals, galleries...) register a
+// counter here. Deleting an item that is still referenced is refused until those references are removed.
+const usageSources = [];
+export function registerMediaUsage(label, countFor) {
+  usageSources.push({ label, countFor });
 }
 
-function requireCloudinary() {
-  if (!cloudinaryConfigured()) {
-    throw new AppError(503, "Image storage is not configured yet. Please contact the site administrator.");
-  }
+export function detectImageType(buffer) {
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return "image/jpeg";
+  if (buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  if (buffer.length >= 12 && buffer.subarray(0, 4).toString("ascii") === "RIFF" && buffer.subarray(8, 12).toString("ascii") === "WEBP") return "image/webp";
+  return null;
 }
 
-// Signature per Cloudinary's signed-upload rules: sort params, join as key=value&..., append the API secret, SHA-1.
-export function signParams(params, apiSecret) {
-  const payload = Object.keys(params)
-    .sort()
-    .map((key) => `${key}=${params[key]}`)
-    .join("&");
-  return crypto.createHash("sha1").update(payload + apiSecret).digest("hex");
-}
-
-export function folderFor(key) {
-  const folder = MEDIA_FOLDERS[key];
-  if (!folder) throw new AppError(400, "Unknown media folder.");
-  return folder;
-}
-
-export function createUploadSignature(folderKey, now = Date.now()) {
-  requireCloudinary();
-  const folder = folderFor(folderKey);
-  const timestamp = Math.floor(now / 1000);
-  const params = { folder, timestamp, allowed_formats: ALLOWED_FORMATS.join(",") };
+export function mediaUrls(item) {
   return {
-    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
-    apiKey: process.env.CLOUDINARY_API_KEY,
-    timestamp,
-    folder,
-    allowedFormats: ALLOWED_FORMATS,
-    maxBytes: MAX_BYTES,
-    signature: signParams(params, process.env.CLOUDINARY_API_SECRET),
+    full: `/api/media/${item.id}/${item.version}/full`,
+    thumb: `/api/media/${item.id}/${item.version}/thumb`,
   };
 }
 
-function basicAuthHeader() {
-  const token = Buffer.from(`${process.env.CLOUDINARY_API_KEY}:${process.env.CLOUDINARY_API_SECRET}`).toString("base64");
-  return `Basic ${token}`;
+function withUrls(item) {
+  return { ...item, ...mediaUrls(item) };
 }
 
-// Confirms an upload with Cloudinary itself, so the browser cannot register arbitrary images.
-export async function fetchResource(publicId) {
-  requireCloudinary();
-  const url = `${API_BASE}/v1_1/${process.env.CLOUDINARY_CLOUD_NAME}/resources/image/upload/${encodeURIComponent(publicId)}`;
-  const response = await fetch(url, { headers: { Authorization: basicAuthHeader() } });
-  if (response.status === 404) throw new AppError(404, "That image was not found in Cloudinary.");
-  if (!response.ok) throw new AppError(502, "Could not confirm the upload with Cloudinary. Please try again.");
-  return response.json();
+const MEDIA_SELECT = {
+  id: true,
+  imageName: true,
+  title: true,
+  description: true,
+  altText: true,
+  category: true,
+  mimeType: true,
+  fileSize: true,
+  width: true,
+  height: true,
+  sha256: true,
+  version: true,
+  createdAt: true,
+  updatedAt: true,
+  deletedAt: true,
+};
+
+// Validates one upload and produces the stored versions. Throws before anything is written.
+export async function processMediaFile(file) {
+  if (!file || !file.buffer) throw new AppError(400, "One of the files could not be read.");
+  const name = String(file.originalname || "image").slice(0, 200);
+  if (file.size > MAX_MEDIA_BYTES) throw new AppError(400, `"${name}" is larger than 25 MB.`);
+  const detected = detectImageType(file.buffer);
+  if (!detected) throw new AppError(400, `"${name}" is not a JPG, PNG or WebP image.`);
+  // The declared type must match the actual contents, so a renamed or mislabelled file is refused.
+  if (file.mimetype && file.mimetype !== detected) {
+    throw new AppError(400, `"${name}" does not match its file type.`);
+  }
+
+  let meta;
+  try {
+    meta = await sharp(file.buffer, { limitInputPixels: MAX_INPUT_PIXELS }).metadata();
+  } catch {
+    throw new AppError(400, `"${name}" could not be read as an image.`);
+  }
+  if (!meta.width || !meta.height) throw new AppError(400, `"${name}" has no readable dimensions.`);
+  const expectedFormat = { "image/jpeg": "jpeg", "image/png": "png", "image/webp": "webp" }[detected];
+  if (meta.format !== expectedFormat) throw new AppError(400, `"${name}" does not match its file type.`);
+
+  // Auto-rotate from EXIF, drop metadata (location and camera data), and keep quality high.
+  const pipeline = () => sharp(file.buffer, { limitInputPixels: MAX_INPUT_PIXELS }).rotate();
+  const full = await pipeline()
+    .resize({ width: FULL_MAX_EDGE, height: FULL_MAX_EDGE, fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 88 })
+    .toBuffer({ resolveWithObject: true });
+  const thumb = await pipeline()
+    .resize({ width: THUMB_MAX_EDGE, height: THUMB_MAX_EDGE, fit: "inside", withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toBuffer();
+
+  return {
+    imageName: name,
+    mimeType: "image/webp",
+    fileSize: full.data.length,
+    width: full.info.width,
+    height: full.info.height,
+    imageData: full.data,
+    thumbData: thumb,
+    sha256: crypto.createHash("sha256").update(file.buffer).digest("hex"),
+  };
 }
 
-export async function destroyResource(publicId) {
-  requireCloudinary();
-  const url = `${API_BASE}/v1_1/${process.env.CLOUDINARY_CLOUD_NAME}/resources/image/upload?public_ids[]=${encodeURIComponent(publicId)}`;
-  const response = await fetch(url, { method: "DELETE", headers: { Authorization: basicAuthHeader() } });
-  if (!response.ok) throw new AppError(502, "Could not delete the image from Cloudinary.");
+function cleanText(value, max) {
+  if (value === undefined || value === null) return null;
+  const text = String(value).trim().slice(0, max);
+  return text || null;
 }
 
-export function validateResource(resource, folderKey) {
-  const folder = folderFor(folderKey);
-  if (!resource.public_id || !resource.public_id.startsWith(`${folder}/`)) {
-    throw new AppError(400, "Image was uploaded to the wrong folder.");
+export function cleanCategory(value, fallback = "GENERAL") {
+  if (value === undefined || value === null || value === "") return fallback;
+  const category = String(value).toUpperCase();
+  if (!MEDIA_CATEGORIES.includes(category)) throw new AppError(400, "Please choose a valid media category.");
+  return category;
+}
+
+// Uploads several files. Files already in the library (same content) are not stored twice.
+export async function uploadMedia(files, details, admin, ipAddress) {
+  if (!Array.isArray(files) || files.length === 0) throw new AppError(400, "Please choose at least one image.");
+  if (files.length > MAX_MEDIA_FILES) throw new AppError(400, `Upload at most ${MAX_MEDIA_FILES} images at a time.`);
+
+  const processed = [];
+  for (const file of files) processed.push(await processMediaFile(file));
+
+  const created = [];
+  const duplicates = [];
+  for (const item of processed) {
+    const existing = await prisma.mediaAsset.findUnique({ where: { sha256: item.sha256 }, select: MEDIA_SELECT });
+    if (existing) {
+      if (existing.deletedAt) {
+        // The same file was deleted earlier: restore it instead of storing it again.
+        const restored = await prisma.mediaAsset.update({
+          where: { id: existing.id },
+          data: { deletedAt: null, category: cleanCategory(details.category, existing.category), title: cleanText(details.title, 200) ?? existing.title, description: cleanText(details.description, 2000) ?? existing.description, altText: cleanText(details.altText, 300) ?? existing.altText },
+          select: MEDIA_SELECT,
+        });
+        created.push(withUrls(restored));
+        await logActivity({ adminId: admin.id, action: "media.restored", module: "media", recordId: restored.id, summary: restored.imageName, ipAddress });
+      } else {
+        duplicates.push(withUrls(existing));
+      }
+      continue;
+    }
+    const row = await prisma.mediaAsset.create({
+      data: {
+        ...item,
+        category: cleanCategory(details.category),
+        title: cleanText(details.title, 200),
+        description: cleanText(details.description, 2000),
+        altText: cleanText(details.altText, 300),
+        uploadedById: admin.id,
+      },
+      select: MEDIA_SELECT,
+    });
+    created.push(withUrls(row));
+    await logActivity({ adminId: admin.id, action: "media.uploaded", module: "media", recordId: row.id, summary: row.imageName, ipAddress });
   }
-  if (!ALLOWED_FORMATS.includes(String(resource.format || "").toLowerCase())) {
-    throw new AppError(400, "Only JPG, PNG, WebP and AVIF images are allowed.");
+  return { created, duplicates };
+}
+
+// Replaces the picture but keeps the same item, so every place that uses it shows the new image.
+// The version number changes, so browsers and CDNs fetch the new file.
+export async function replaceMedia(id, file, admin, ipAddress) {
+  const current = await prisma.mediaAsset.findUnique({ where: { id }, select: { id: true, deletedAt: true } });
+  if (!current || current.deletedAt) throw new AppError(404, "Image not found.");
+  const item = await processMediaFile(file);
+  const clash = await prisma.mediaAsset.findUnique({ where: { sha256: item.sha256 }, select: { id: true } });
+  if (clash && clash.id !== id) throw new AppError(409, "This exact image is already in the Media Library. Use that item instead.");
+  const row = await prisma.mediaAsset.update({
+    where: { id },
+    data: { ...item, version: { increment: 1 } },
+    select: MEDIA_SELECT,
+  });
+  await logActivity({ adminId: admin.id, action: "media.replaced", module: "media", recordId: id, summary: row.imageName, ipAddress });
+  return withUrls(row);
+}
+
+export async function listMedia({ page = 1, pageSize = 40, q, category, from, to, includeDeleted = false } = {}) {
+  const where = includeDeleted ? {} : { deletedAt: null };
+  if (q) where.imageName = { contains: String(q).slice(0, 200), mode: "insensitive" };
+  if (category && MEDIA_CATEGORIES.includes(category)) where.category = category;
+  if (from || to) {
+    where.createdAt = {};
+    if (from) where.createdAt.gte = new Date(from);
+    if (to) where.createdAt.lte = new Date(to);
   }
-  if (!Number.isFinite(resource.bytes) || resource.bytes > MAX_BYTES) {
-    throw new AppError(400, "Images must be 10 MB or smaller.");
+  const [total, items] = await Promise.all([
+    prisma.mediaAsset.count({ where }),
+    prisma.mediaAsset.findMany({ where, skip: (page - 1) * pageSize, take: pageSize, orderBy: { createdAt: "desc" }, select: MEDIA_SELECT }),
+  ]);
+  return { total, page, pageSize, items: items.map(withUrls) };
+}
+
+export async function getMedia(id) {
+  const item = await prisma.mediaAsset.findUnique({ where: { id }, select: MEDIA_SELECT });
+  if (!item) throw new AppError(404, "Image not found.");
+  return withUrls(item);
+}
+
+export async function updateMedia(id, body, admin, ipAddress) {
+  const current = await prisma.mediaAsset.findUnique({ where: { id }, select: { id: true, deletedAt: true } });
+  if (!current || current.deletedAt) throw new AppError(404, "Image not found.");
+  const data = {};
+  if (body.title !== undefined) data.title = cleanText(body.title, 200);
+  if (body.description !== undefined) data.description = cleanText(body.description, 2000);
+  if (body.altText !== undefined) data.altText = cleanText(body.altText, 300);
+  if (body.category !== undefined) data.category = cleanCategory(body.category);
+  const row = await prisma.mediaAsset.update({ where: { id }, data, select: MEDIA_SELECT });
+  await logActivity({ adminId: admin.id, action: "media.updated", module: "media", recordId: id, summary: Object.keys(data).join(", "), ipAddress });
+  return withUrls(row);
+}
+
+// Counts every place that uses this item. Empty means it is safe to delete.
+export async function mediaUsage(id) {
+  const uses = [];
+  for (const source of usageSources) {
+    const count = await source.countFor(id);
+    if (count > 0) uses.push({ label: source.label, count });
   }
-  if (!resource.secure_url || !resource.secure_url.startsWith("https://")) {
-    throw new AppError(400, "Invalid image URL returned by Cloudinary.");
+  return uses;
+}
+
+export async function deleteMedia(id, admin, ipAddress) {
+  const item = await prisma.mediaAsset.findUnique({ where: { id }, select: { id: true, imageName: true, deletedAt: true } });
+  if (!item || item.deletedAt) throw new AppError(404, "Image not found.");
+  const uses = await mediaUsage(id);
+  if (uses.length > 0) {
+    const error = new AppError(409, "This image is still used on the website. Remove it from those places first, or replace it instead of deleting it.");
+    error.details = { uses };
+    throw error;
   }
+  // Soft delete: the file stays recoverable by uploading the same image again.
+  await prisma.mediaAsset.update({ where: { id }, data: { deletedAt: new Date() } });
+  await logActivity({ adminId: admin.id, action: "media.deleted", module: "media", recordId: id, summary: item.imageName, ipAddress });
+}
+
+// Serves bytes. Deleted items are never served.
+export async function getMediaBytes(id, variant) {
+  if (!["full", "thumb"].includes(variant)) throw new AppError(404, "Image not found.");
+  const item = await prisma.mediaAsset.findUnique({
+    where: { id },
+    select: { mimeType: true, deletedAt: true, imageData: variant === "full", thumbData: variant === "thumb" },
+  });
+  if (!item || item.deletedAt) throw new AppError(404, "Image not found.");
+  return { data: variant === "full" ? item.imageData : item.thumbData, mimeType: item.mimeType };
+}
+
+export async function mediaSummary() {
+  const [total, deleted, byCategory] = await Promise.all([
+    prisma.mediaAsset.count({ where: { deletedAt: null } }),
+    prisma.mediaAsset.count({ where: { deletedAt: { not: null } } }),
+    prisma.mediaAsset.groupBy({ by: ["category"], where: { deletedAt: null }, _count: { _all: true } }),
+  ]);
+  return { total, deleted, byCategory: Object.fromEntries(byCategory.map((row) => [row.category, row._count._all])) };
 }
