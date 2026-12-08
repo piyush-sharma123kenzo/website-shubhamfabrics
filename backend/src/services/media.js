@@ -11,6 +11,7 @@ import { logActivity } from "../lib/activity.js";
 export const MEDIA_CATEGORIES = ["GENERAL", "BACKGROUND", "PRODUCT", "COLLECTION", "FESTIVAL", "PROMOTIONAL", "GALLERY"];
 export const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 export const MAX_MEDIA_FILES = 30;
+export const MAX_MEDIA_BATCH_BYTES = 100 * 1024 * 1024; // all files in one request together
 const FULL_MAX_EDGE = 2400;
 const THUMB_MAX_EDGE = 640;
 const MAX_INPUT_PIXELS = 80_000_000;
@@ -120,6 +121,11 @@ export function cleanCategory(value, fallback = "GENERAL") {
 export async function uploadMedia(files, details, admin, ipAddress) {
   if (!Array.isArray(files) || files.length === 0) throw new AppError(400, "Please choose at least one image.");
   if (files.length > MAX_MEDIA_FILES) throw new AppError(400, `Upload at most ${MAX_MEDIA_FILES} images at a time.`);
+  // Checked before any file is decoded, so a large batch is refused cheaply.
+  const totalBytes = files.reduce((sum, file) => sum + (file?.size || 0), 0);
+  if (totalBytes > MAX_MEDIA_BATCH_BYTES) {
+    throw new AppError(400, "This batch is larger than 100 MB in total. Upload fewer images at a time.");
+  }
 
   const processed = [];
   for (const file of files) processed.push(await processMediaFile(file));
@@ -143,19 +149,26 @@ export async function uploadMedia(files, details, admin, ipAddress) {
       }
       continue;
     }
-    const row = await prisma.mediaAsset.create({
-      data: {
-        ...item,
-        category: cleanCategory(details.category),
-        title: cleanText(details.title, 200),
-        description: cleanText(details.description, 2000),
-        altText: cleanText(details.altText, 300),
-        uploadedById: admin.id,
-      },
-      select: MEDIA_SELECT,
-    });
-    created.push(withUrls(row));
-    await logActivity({ adminId: admin.id, action: "media.uploaded", module: "media", recordId: row.id, summary: row.imageName, ipAddress });
+    try {
+      const row = await prisma.mediaAsset.create({
+        data: {
+          ...item,
+          category: cleanCategory(details.category),
+          title: cleanText(details.title, 200),
+          description: cleanText(details.description, 2000),
+          altText: cleanText(details.altText, 300),
+          uploadedById: admin.id,
+        },
+        select: MEDIA_SELECT,
+      });
+      created.push(withUrls(row));
+      await logActivity({ adminId: admin.id, action: "media.uploaded", module: "media", recordId: row.id, summary: row.imageName, ipAddress });
+    } catch (error) {
+      // Another request stored the same file between the check above and this insert.
+      if (!isUniqueViolation(error)) throw error;
+      const winner = await prisma.mediaAsset.findUnique({ where: { sha256: item.sha256 }, select: MEDIA_SELECT });
+      if (winner) duplicates.push(withUrls(winner));
+    }
   }
   return { created, duplicates };
 }
@@ -168,23 +181,43 @@ export async function replaceMedia(id, file, admin, ipAddress) {
   const item = await processMediaFile(file);
   const clash = await prisma.mediaAsset.findUnique({ where: { sha256: item.sha256 }, select: { id: true } });
   if (clash && clash.id !== id) throw new AppError(409, "This exact image is already in the Media Library. Use that item instead.");
-  const row = await prisma.mediaAsset.update({
-    where: { id },
-    data: { ...item, version: { increment: 1 } },
-    select: MEDIA_SELECT,
-  });
+  let row;
+  try {
+    row = await prisma.mediaAsset.update({
+      where: { id },
+      data: { ...item, version: { increment: 1 } },
+      select: MEDIA_SELECT,
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) throw new AppError(409, "This exact image is already in the Media Library. Use that item instead.");
+    throw error;
+  }
   await logActivity({ adminId: admin.id, action: "media.replaced", module: "media", recordId: id, summary: row.imageName, ipAddress });
   return withUrls(row);
 }
 
+function isUniqueViolation(error) {
+  return error?.code === "P2002";
+}
+
+// Dates from the admin screen must be real dates; anything else is a clear 400, not a database error.
+function parseDateParam(value, label) {
+  if (value === undefined || value === null || value === "") return null;
+  const date = new Date(String(value));
+  if (Number.isNaN(date.getTime())) throw new AppError(400, `"${label}" must be a valid date.`);
+  return date;
+}
+
 export async function listMedia({ page = 1, pageSize = 40, q, category, from, to, includeDeleted = false } = {}) {
   const where = includeDeleted ? {} : { deletedAt: null };
+  const fromDate = parseDateParam(from, "from");
+  const toDate = parseDateParam(to, "to");
   if (q) where.imageName = { contains: String(q).slice(0, 200), mode: "insensitive" };
   if (category && MEDIA_CATEGORIES.includes(category)) where.category = category;
-  if (from || to) {
+  if (fromDate || toDate) {
     where.createdAt = {};
-    if (from) where.createdAt.gte = new Date(from);
-    if (to) where.createdAt.lte = new Date(to);
+    if (fromDate) where.createdAt.gte = fromDate;
+    if (toDate) where.createdAt.lte = toDate;
   }
   const [total, items] = await Promise.all([
     prisma.mediaAsset.count({ where }),

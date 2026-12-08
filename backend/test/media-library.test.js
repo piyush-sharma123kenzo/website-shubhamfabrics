@@ -249,3 +249,18 @@ test("the summary reports live and deleted counts by category", async () => {
   assert.equal(summary.json.summary.total, 1);
   assert.equal(summary.json.summary.byCategory.PRODUCT, 1);
 });
+
+test("an invalid date in the list filter is a clear 400, not a server error", async () => {
+  const bad = await call(server.url, "/api/admin/media/assets?from=not-a-date", { token: contentToken });
+  assert.equal(bad.status, 400);
+  assert.match(bad.json.message, /valid date/);
+  const good = await call(server.url, "/api/admin/media/assets?from=2026-01-01&to=2030-01-01", { token: contentToken });
+  assert.equal(good.status, 200);
+});
+
+test("a batch whose files add up to more than 100 MB is refused before any file is decoded", async () => {
+  const admin = { id: null };
+  // Sizes are declared, not allocated: the check runs on the declared sizes before decoding.
+  const files = Array.from({ length: 6 }, (_, i) => ({ buffer: Buffer.from("x"), originalname: `big${i}.jpg`, size: 20 * 1024 * 1024, mimetype: "image/jpeg" }));
+  await assert.rejects(media.uploadMedia(files, {}, admin), (error) => error.status === 400 && /100 MB/.test(error.message));
+});
