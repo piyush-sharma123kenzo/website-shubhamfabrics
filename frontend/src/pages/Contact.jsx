@@ -329,7 +329,6 @@ export default function Contact() {
                   <textarea
                     required
                     rows={4}
-                    placeholder="Tell us about your requirements, fabrics of interest, or showroom visit preferences..."
                     value={form.message}
                     onChange={(event) =>
                       setForm({ ...form, message: event.target.value })

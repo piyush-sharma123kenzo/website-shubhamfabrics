@@ -28,9 +28,6 @@ export default function Dashboard() {
     <div className="max-w-6xl">
       <span className="text-[10px] uppercase tracking-[0.25em] text-brand-gold-dark font-semibold">Dashboard</span>
       <h1 className="font-serif text-3xl text-brand-charcoal mt-1">Welcome back{admin?.name ? `, ${admin.name}` : ""}</h1>
-      <p className="text-sm text-brand-charcoal/70 mt-2 font-light">
-        Figures below come directly from the database. Product, sales and enquiry statistics appear as those modules are built.
-      </p>
 
       {error && (
         <div className="mt-6">

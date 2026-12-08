@@ -1,23 +1,64 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, Funnel } from "lucide-react";
-import { products } from "../data/products";
+import { ArrowLeft } from "lucide-react";
 import { PageMeta } from "../components/shared/PageMeta";
 import { ProductCard } from "../components/shared/ProductCard";
-import { categories } from "../components/clothing/categories";
+import { fetchCategories, fetchProducts } from "../lib/catalogApi";
 
 export default function CategoryPage() {
   const { category: slug } = useParams();
   const [activeSub, setActiveSub] = useState("all");
+  const [categories, setCategories] = useState(null);
+  const [categoryProducts, setCategoryProducts] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    setCategories(null);
+    setCategoryProducts(null);
+    setError("");
+    setActiveSub("all");
+    Promise.all([fetchCategories(), fetchProducts({ category: slug })])
+      .then(([categoryList, productList]) => {
+        if (cancelled) return;
+        setCategories(categoryList);
+        setCategoryProducts(productList);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  if (error) {
+    return (
+      <div className="pt-32 pb-24 min-h-screen bg-brand-ivory text-center px-6">
+        <h1 className="font-serif text-3xl text-brand-charcoal">We could not load this category</h1>
+        <p className="mt-4 text-sm text-brand-charcoal/70" role="alert">{error}</p>
+      </div>
+    );
+  }
+
+  if (categories === null || categoryProducts === null) {
+    return (
+      <div className="pt-32 pb-24 min-h-screen bg-brand-ivory" aria-busy="true" aria-label="Loading category">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 gap-6">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="aspect-[4/5] bg-brand-cream animate-pulse rounded-sm" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   const category = categories.find((item) => item.slug === slug) || {
     name: slug ? slug.replace(/-/g, " ").toUpperCase() : "Clothing",
-    description:
-      "Explore traditional Indian silhouettes crafted from luxury natural textiles.",
+    description: "Explore traditional Indian silhouettes crafted from luxury natural textiles.",
     subcategories: [],
   };
 
-  const categoryProducts = products.filter((product) => product.category === slug);
   // Only offer subcategories that have pieces, so every filter button shows products.
   const subcategories = (category.subcategories || []).filter((sub) =>
     categoryProducts.some((product) => product.subcategory === sub),

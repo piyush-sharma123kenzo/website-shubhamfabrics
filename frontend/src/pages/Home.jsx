@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { products } from "../data/products";
 import { useEnquiry } from "../context/EnquiryContext";
 import { PageMeta } from "../components/shared/PageMeta";
 import { valueProps, workshopStrip } from "../components/home/homeData";
 import { LookCarousel } from "../components/looks/LookCarousel";
 import { absoluteImageUrl, fetchFeaturedLooks, fetchPublishedLooks } from "../lib/looksApi";
-import { useLookCover } from "../lib/useLookCover";
 
 export default function Home() {
   const { openEnquiry } = useEnquiry();
@@ -26,9 +24,9 @@ export default function Home() {
     return () => { cancelled = true; };
   }, []);
 
-  // The cover comes from the Look linked to this product, so no Look slug is hardcoded here.
-  const jadeProduct = products.find((product) => product.id === "co-ord-03");
-  const jadeCoverSrc = useLookCover(jadeProduct?.lookSlug);
+  // The side image is the first featured Look from the admin console, so nothing is hardcoded here.
+  const heroLook = featuredLooks?.[0];
+  const heroCoverSrc = heroLook?.cover ? absoluteImageUrl(heroLook.cover.full) : "";
 
   return (
     <>
@@ -56,10 +54,10 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             <div className="lg:col-span-5">
               <div className="relative aspect-[3/4] sm:aspect-[4/5] max-w-md mx-auto rounded-sm overflow-hidden shadow-2xl border border-brand-sand/80 bg-brand-charcoal group">
-                {jadeCoverSrc && (
+                {heroCoverSrc && (
                   <img
-                    src={jadeCoverSrc}
-                    alt={jadeProduct?.name ?? ""}
+                    src={heroCoverSrc}
+                    alt={heroLook.cover.altText || heroLook.title}
                     className="w-full h-full object-cover object-top transform group-hover:scale-105 transition-transform duration-1000"
                   />
                 )}

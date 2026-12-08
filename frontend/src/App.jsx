@@ -11,6 +11,9 @@ import ActivityLogs from "./admin/pages/ActivityLogs";
 import ChangePassword from "./admin/pages/ChangePassword";
 import LooksManagement from "./admin/looks/LooksManagement";
 import LookEditor from "./admin/looks/LookEditor";
+import ProductsManagement from "./admin/catalog/ProductsManagement";
+import ProductEditor from "./admin/catalog/ProductEditor";
+import TaxonomyManagement from "./admin/catalog/TaxonomyManagement";
 import ModulePlaceholder from "./admin/pages/ModulePlaceholder";
 import { ADMIN_NAV } from "./admin/adminNav";
 import Header from "./components/layout/Header";
@@ -75,6 +78,11 @@ function AdminSite() {
         <Route path="account/password" element={<ChangePassword />} />
         <Route path="looks" element={<LooksManagement />} />
         <Route path="looks/:id" element={<LookEditor />} />
+        <Route path="products" element={<ProductsManagement />} />
+        <Route path="products/:id" element={<ProductEditor />} />
+        <Route path="categories" element={<TaxonomyManagement kind="categories" />} />
+        <Route path="collections" element={<TaxonomyManagement kind="collections" />} />
+        <Route path="fabrics" element={<TaxonomyManagement kind="fabrics" />} />
         {ADMIN_NAV.filter((item) => item.stage).map((item) => (
           <Route
             key={item.path}

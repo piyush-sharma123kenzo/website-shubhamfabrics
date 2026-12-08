@@ -8,7 +8,7 @@ export function absoluteImageUrl(path) {
   return path.startsWith("http") ? path : `${SERVER_ORIGIN}${path}`;
 }
 
-async function getJson(path) {
+export async function getJson(path) {
   let response;
   try {
     response = await fetch(`${API_BASE}${path}`);

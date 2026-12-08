@@ -13,7 +13,8 @@
     "test": "node --test --test-concurrency=1 test/*.test.js",
     "admin:set-owner-password": "node scripts/set-owner-password.js",
     "looks:seed": "node scripts/seed-looks.js",
-    "looks:import": "node scripts/import-look-images.js"
+    "looks:import": "node scripts/import-look-images.js",
+    "catalog:seed": "node scripts/seed-catalog.js"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

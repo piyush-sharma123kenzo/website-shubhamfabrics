@@ -71,9 +71,6 @@ export default function LooksManagement() {
     <div className="max-w-6xl">
       <span className="text-[10px] uppercase tracking-[0.25em] text-brand-gold-dark font-semibold">Content</span>
       <h1 className="font-serif text-3xl text-brand-charcoal mt-1">Looks Management</h1>
-      <p className="text-sm text-brand-charcoal/70 mt-2 font-light">
-        Manage the Look collections shown on the website. Images are stored in the database. A Look is public only once it is published.
-      </p>
 
       {error && <div className="mt-6"><AlertBox>{error}</AlertBox></div>}
       {notice && <div className="mt-6"><AlertBox tone="success">{notice}</AlertBox></div>}

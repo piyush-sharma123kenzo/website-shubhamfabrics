@@ -2,13 +2,29 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Search, Sparkles, X } from "lucide-react";
 import { useEnquiry } from "../../context/EnquiryContext";
-import { products } from "../../data/products";
-import { categories } from "../clothing/categories";
+import { fetchCategories, fetchProducts } from "../../lib/catalogApi";
 
 export default function SearchOverlay() {
   const { isSearchOpen, closeSearch } = useEnquiry();
   const [query, setQuery] = useState("");
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const inputRef = useRef(null);
+
+  // Loads the catalogue the first time search opens, then reuses it.
+  const loaded = useRef(false);
+  useEffect(() => {
+    if (!isSearchOpen || loaded.current) return;
+    loaded.current = true;
+    Promise.all([fetchProducts(), fetchCategories()])
+      .then(([productList, categoryList]) => {
+        setProducts(productList);
+        setCategories(categoryList);
+      })
+      .catch(() => {
+        loaded.current = false;
+      });
+  }, [isSearchOpen]);
 
   useEffect(() => {
     if (isSearchOpen) {
@@ -35,18 +51,18 @@ export default function SearchOverlay() {
   const productResults = normalized
     ? products.filter(
         (product) =>
-          product.name.toLowerCase().includes(normalized) ||
-          product.categoryName.toLowerCase().includes(normalized) ||
-          product.fabric.toLowerCase().includes(normalized) ||
-          product.collection.toLowerCase().includes(normalized),
+          (product.name || "").toLowerCase().includes(normalized) ||
+          (product.categoryName || "").toLowerCase().includes(normalized) ||
+          (product.fabric || "").toLowerCase().includes(normalized) ||
+          (product.collection || "").toLowerCase().includes(normalized),
       )
     : [];
 
   const categoryResults = normalized
     ? categories.filter(
         (category) =>
-          category.name.toLowerCase().includes(normalized) ||
-          category.description.toLowerCase().includes(normalized),
+          (category.name || "").toLowerCase().includes(normalized) ||
+          (category.description || "").toLowerCase().includes(normalized),
       )
     : [];
 

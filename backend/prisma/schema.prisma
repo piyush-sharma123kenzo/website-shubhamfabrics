@@ -25,50 +25,50 @@ model Role {
 }
 
 model AdminUser {
-  id               String                @id @default(cuid())
-  email            String                @unique
-  name             String?
-  passwordHash     String
-  roleId           String
-  role             Role                  @relation(fields: [roleId], references: [id])
-  status           AdminStatus           @default(ACTIVE)
-  failedLoginCount Int                   @default(0)
-  lockedUntil      DateTime?
-  lastLoginAt      DateTime?
+  id                String               @id @default(cuid())
+  email             String               @unique
+  name              String?
+  passwordHash      String
+  roleId            String
+  role              Role                 @relation(fields: [roleId], references: [id])
+  status            AdminStatus          @default(ACTIVE)
+  failedLoginCount  Int                  @default(0)
+  lockedUntil       DateTime?
+  lastLoginAt       DateTime?
   passwordChangedAt DateTime?
-  createdAt        DateTime              @default(now())
-  updatedAt        DateTime              @updatedAt
-  sessions         AdminSession[]
-  resetTokens      PasswordResetToken[]
-  enquiryNotes     EnquiryNote[]
-  activityLogs     ActivityLog[]
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  sessions          AdminSession[]
+  resetTokens       PasswordResetToken[]
+  enquiryNotes      EnquiryNote[]
+  activityLogs      ActivityLog[]
 
   @@index([status])
 }
 
 model AdminSession {
-  id         String     @id @default(cuid())
-  adminId    String
-  admin      AdminUser  @relation(fields: [adminId], references: [id], onDelete: Cascade)
-  tokenHash  String     @unique
-  expiresAt  DateTime
-  revokedAt  DateTime?
-  ipAddress  String?
-  userAgent  String?
-  createdAt  DateTime   @default(now())
+  id        String    @id @default(cuid())
+  adminId   String
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime  @default(now())
 
   @@index([adminId])
   @@index([expiresAt])
 }
 
 model PasswordResetToken {
-  id        String     @id @default(cuid())
+  id        String    @id @default(cuid())
   adminId   String
-  admin     AdminUser  @relation(fields: [adminId], references: [id], onDelete: Cascade)
-  tokenHash String     @unique
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
   expiresAt DateTime
   usedAt    DateTime?
-  createdAt DateTime   @default(now())
+  createdAt DateTime  @default(now())
 
   @@index([adminId])
   @@index([expiresAt])
@@ -127,13 +127,13 @@ model CustomerEnquiry {
 }
 
 model EnquiryNote {
-  id           String          @id @default(cuid())
-  enquiryId    String
-  enquiry      CustomerEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
-  adminId      String?
-  admin        AdminUser?      @relation(fields: [adminId], references: [id], onDelete: SetNull)
-  body         String
-  createdAt    DateTime        @default(now())
+  id        String          @id @default(cuid())
+  enquiryId String
+  enquiry   CustomerEnquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  adminId   String?
+  admin     AdminUser?      @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  body      String
+  createdAt DateTime        @default(now())
 
   @@index([enquiryId])
 }
@@ -148,18 +148,18 @@ enum MediaFolder {
 }
 
 model MediaAsset {
-  id          String      @id @default(cuid())
-  publicId    String      @unique
-  secureUrl   String
-  folder      MediaFolder
-  format      String
-  bytes       Int
-  width       Int?
-  height      Int?
-  altText     String?
+  id           String      @id @default(cuid())
+  publicId     String      @unique
+  secureUrl    String
+  folder       MediaFolder
+  format       String
+  bytes        Int
+  width        Int?
+  height       Int?
+  altText      String?
   uploadedById String?
-  createdAt   DateTime    @default(now())
-  deletedAt   DateTime?
+  createdAt    DateTime    @default(now())
+  deletedAt    DateTime?
 
   @@index([folder])
 }
@@ -178,6 +178,7 @@ model Look {
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
   images       LookImage[]
+  products     Product[]
 
   @@index([isPublished, displayOrder])
 }
@@ -200,4 +201,102 @@ model LookImage {
   updatedAt    DateTime @updatedAt
 
   @@index([lookId, displayOrder])
+}
+
+// Catalogue: categories, collections, fabrics and products. Replaces the static products list in the website code.
+enum ContentStatus {
+  DRAFT
+  ACTIVE
+}
+
+model Category {
+  id            String        @id @default(cuid())
+  name          String
+  subtitle      String?
+  subcategories String[]      @default([])
+  slug          String        @unique
+  description   String?
+  displayOrder  Int           @default(0)
+  status        ContentStatus @default(DRAFT)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  products      Product[]
+}
+
+model Collection {
+  id           String        @id @default(cuid())
+  name         String
+  slug         String        @unique
+  description  String?
+  displayOrder Int           @default(0)
+  status       ContentStatus @default(DRAFT)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  products     Product[]
+}
+
+model Fabric {
+  id           String        @id @default(cuid())
+  name         String
+  slug         String        @unique
+  description  String?
+  displayOrder Int           @default(0)
+  status       ContentStatus @default(DRAFT)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  products     Product[]
+}
+
+model Product {
+  id                String         @id @default(cuid())
+  name              String
+  slug              String         @unique
+  subcategory       String?
+  description       String?
+  story             String?
+  fabricDescription String?
+  careInstructions  String?
+  details           String[]       @default([])
+  categoryId        String?
+  category          Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  collectionId      String?
+  collection        Collection?    @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  fabricId          String?
+  fabric            Fabric?        @relation(fields: [fabricId], references: [id], onDelete: SetNull)
+  lookId            String?
+  look              Look?          @relation(fields: [lookId], references: [id], onDelete: SetNull)
+  status            ContentStatus  @default(DRAFT)
+  isFeatured        Boolean        @default(false)
+  isNewArrival      Boolean        @default(false)
+  isBestSeller      Boolean        @default(false)
+  isFallInLove      Boolean        @default(false)
+  displayOrder      Int            @default(0)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  images            ProductImage[]
+
+  @@index([status, displayOrder])
+  @@index([categoryId])
+  @@index([collectionId])
+  @@index([fabricId])
+}
+
+model ProductImage {
+  id           String   @id @default(cuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  imageName    String
+  mimeType     String
+  fileSize     Int
+  width        Int
+  height       Int
+  imageData    Bytes
+  thumbData    Bytes
+  altText      String?
+  displayOrder Int      @default(0)
+  isCoverImage Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([productId, displayOrder])
 }

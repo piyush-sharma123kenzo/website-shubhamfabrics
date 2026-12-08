@@ -1,28 +1,66 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowRight, ChevronRight, Maximize2, MessageSquare } from "lucide-react";
-import { products } from "../data/products";
 import { PageMeta } from "../components/shared/PageMeta";
 import ImageGallery from "../components/product/ImageGallery";
 import { useEnquiry } from "../context/EnquiryContext";
+import { fetchProductBySlug } from "../lib/catalogApi";
+import { absoluteImageUrl } from "../lib/looksApi";
 
 export default function ProductDetail() {
   const { slug } = useParams();
   const { openEnquiry } = useEnquiry();
-  const product = products.find((p) => p.slug === slug) || products[0];
+  const [product, setProduct] = useState(null);
+  const [state, setState] = useState("loading"); // loading | ready | notfound | error
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setState("loading");
+    setProduct(null);
+    setActiveIndex(0);
+    fetchProductBySlug(slug)
+      .then((data) => {
+        if (cancelled) return;
+        setProduct(data);
+        setState("ready");
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setState(err.status === 404 ? "notfound" : "error");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  if (state === "loading") {
+    return (
+      <div className="pt-32 pb-24 min-h-screen bg-brand-ivory" aria-busy="true" aria-label="Loading product">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="aspect-[4/5] bg-brand-cream animate-pulse rounded-sm max-w-xl mx-auto" />
+        </div>
+      </div>
+    );
+  }
+
+  if (state === "notfound" || state === "error") {
+    return (
+      <div className="pt-32 pb-24 min-h-screen bg-brand-ivory text-center px-6">
+        <h1 className="font-serif text-3xl text-brand-charcoal">
+          {state === "notfound" ? "This piece is not available" : "We could not load this piece"}
+        </h1>
+        <p className="mt-4 text-sm text-brand-charcoal/70">Please browse our other collections.</p>
+        <Link to="/clothing" className="inline-block mt-8 text-xs uppercase tracking-[0.2em] font-semibold text-brand-charcoal">Back to Clothing</Link>
+      </div>
+    );
+  }
 
   // Looks are shown on their own pages, with photos from the database.
   if (product.lookSlug) return <Navigate to={`/looks/${product.lookSlug}`} replace />;
 
-  const allImages = product.images || [];
-  const images = allImages.filter(
-    (img) =>
-      !img.toLowerCase().includes("fabric_") &&
-      !img.toLowerCase().includes("texture"),
-  );
-  if (images.length === 0 && allImages.length > 0) images.push(allImages[0]);
+  const images = (product.images || []).map((image) => absoluteImageUrl(image.full));
 
   return (
     <div className="pt-28 pb-24 bg-brand-ivory min-h-screen">

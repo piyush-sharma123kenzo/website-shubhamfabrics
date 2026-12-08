@@ -33,9 +33,9 @@ export function uploadWithProgress(path, formData, { method = "POST", onProgress
 }
 
 // Admin-only image bytes (drafts are not public). Fetched with the session token and shown through a blob URL.
-export async function fetchAdminImageBlob(imageId, variant) {
+export async function fetchAdminImageBlob(imageId, variant, basePath = "/api/admin/looks/images") {
   const token = getStoredToken();
-  const response = await fetch(`${SERVER_ORIGIN}/api/admin/looks/images/${imageId}/${variant}`, {
+  const response = await fetch(`${SERVER_ORIGIN}${basePath}/${imageId}/${variant}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!response.ok) throw new ApiError("Image unavailable", response.status);
